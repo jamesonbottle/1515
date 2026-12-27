@@ -64,6 +64,19 @@ public class GoogleSoundSearchClientTests
         Assert.Equal(1, _released);
     }
 
+    // The real service can answer and close the stream while audio is still being sent.
+    [Fact]
+    public async Task Keeps_the_answer_when_the_server_stops_accepting_audio()
+    {
+        var match = ProtoWriter.Message(1, ProtoWriter.Message(3, ProtoWriter.Text(2, "Title")));
+        var client = new GoogleSoundSearchClient(new HttpClient(new HangsUpHandler(
+            ProtoWriter.Message(35351945, ProtoWriter.Message(1, match)))));
+
+        var songs = await client.RecognizeAsync(Microphone, Sample.Settings, default).WaitAsync(Guard);
+
+        Assert.Equal("Title", Assert.Single(songs).Title);
+    }
+
     private static GoogleSoundSearchClient Client(FakeSoundSearchServer server, int listenSeconds = 10) => new(
         new HttpClient(),
         new GoogleSoundSearchOptions
@@ -93,5 +106,28 @@ public class GoogleSoundSearchClientTests
         await Task.Yield();
         if (!token.IsCancellationRequested) throw new UnauthorizedAccessException("blocked");
         yield break;
+    }
+
+    /// <summary>Fails every upload write the way HttpClient does once the server has closed the stream.</summary>
+    private sealed class HangsUpHandler(byte[] message) : HttpMessageHandler
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            await request.Content!.CopyToAsync(new ClosedStream(), cancellationToken);
+            var frame = new byte[5 + message.Length];
+            System.Buffers.Binary.BinaryPrimitives.WriteInt32BigEndian(frame.AsSpan(1), message.Length);
+            message.CopyTo(frame, 5);
+            return new HttpResponseMessage { Content = new ByteArrayContent(frame) };
+        }
+    }
+
+    private sealed class ClosedStream : MemoryStream
+    {
+        public override ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken) =>
+            throw new TaskCanceledException();
+
+        public override Task WriteAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken) =>
+            throw new TaskCanceledException();
     }
 }

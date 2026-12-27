@@ -36,22 +36,35 @@ public sealed class GoogleSoundSearchClient(HttpClient http, GoogleSoundSearchOp
                 var header = SoundSearchMessages.Header(settings.Language, settings.Country);
                 await GrpcFraming.WriteAsync(body, header, done.Token);
                 listen.CancelAfter(_options.ListenDuration);
-                try
+
+                await using var chunks = audio(listen.Token).GetAsyncEnumerator(listen.Token);
+                while (!listen.IsCancellationRequested)
                 {
-                    await foreach (var chunk in audio(listen.Token).WithCancellation(listen.Token))
-                        await GrpcFraming.WriteAsync(body, SoundSearchMessages.Audio(chunk), done.Token);
+                    // Only a failure to *record* is the caller's problem, so it is caught on its own.
+                    try
+                    {
+                        if (!await chunks.MoveNextAsync()) break;
+                    }
+                    catch (OperationCanceledException) when (listen.IsCancellationRequested)
+                    {
+                        break;
+                    }
+                    catch (Exception ex)   // for example: no microphone, or access denied
+                    {
+                        audioError = ex;
+                        await done.CancelAsync();
+                        return;
+                    }
+                    await GrpcFraming.WriteAsync(body, SoundSearchMessages.Audio(chunks.Current), done.Token);
                 }
-                catch (OperationCanceledException) when (listen.IsCancellationRequested) { }
 
                 done.Token.ThrowIfCancellationRequested();
                 await GrpcFraming.WriteAsync(body, SoundSearchMessages.EndOfAudio(), done.Token);
             }
-            catch (Exception) when (done.IsCancellationRequested) { }
-            catch (Exception ex) when (ex is IOException or HttpRequestException) { } // the reader reports it
-            catch (Exception ex)    // for example: no microphone, or access denied
+            catch (Exception)
             {
-                audioError = ex;
-                await done.CancelAsync();
+                // Writing failed: the request was cancelled, or the server has answered and
+                // closed the stream. Either way, reading the response gives the real outcome.
             }
         }
 

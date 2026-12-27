@@ -1,0 +1,89 @@
+syntax = "proto3";
+package speech.s3;
+
+service S3StubbyClientConnectorService {
+  rpc S3Bidi(stream Request) returns (stream Response);
+}
+
+message Request {
+  optional string service = 1;            // "sound-search"
+  optional int32 version = 2;             // 1
+  optional int32 end_of_audio = 3;
+  optional Locale locale = 293000;
+  optional AudioFormat format = 293100;
+  optional AudioChunk audio = 293101;
+  optional SpeechConfig speech = 35351945;
+}
+
+message Locale {
+  message Item {
+    optional string language = 1;         // "en-US"
+    optional int32 f2 = 2;                // 2
+  }
+  optional Item item = 3;
+}
+
+message AudioFormat {
+  optional float sample_rate = 2;         // 16000
+  optional int32 codec = 3;               // 10
+  optional int32 channels = 4;            // 1
+}
+
+message AudioChunk {
+  optional bytes data = 1;
+}
+
+message SpeechConfig {
+  message Lang {
+    optional int32 f2 = 2;                // 0
+    optional string language = 4;         // "en-US"
+    optional string country = 7;          // "US"
+    optional int32 f13 = 13;              // 3
+  }
+  message Input {
+    optional int32 source = 1;            // 1
+    optional int32 codec = 2;             // 9
+  }
+  optional Lang lang = 1;
+  optional Input input = 2;
+  optional int32 f3 = 3;                  // 0
+  optional string f10 = 10;               // ""
+}
+
+message Response {
+  optional int32 status = 1;              // 1 done, 2 error
+  optional int32 error_code = 2;
+  optional int32 done = 5;
+  optional Error error = 6;
+  optional Result result = 35351945;
+}
+
+message Error {
+  optional int32 code = 1;
+  optional string text = 4;
+}
+
+message Result {
+  optional Matches matches = 1;
+}
+
+message Matches {
+  repeated Song songs = 1;
+  optional int32 no_match = 2;
+}
+
+message Song {
+  optional fixed32 score = 1;
+  optional Metadata metadata = 3;
+  repeated string countries = 10;
+}
+
+message Metadata {
+  optional string artist = 1;
+  optional string title = 2;
+  optional string album = 3;
+  optional string artwork_url = 9;
+  optional fixed64 track_id = 10;
+  optional string google_mid = 21;
+  optional string youtube_id = 22;
+}

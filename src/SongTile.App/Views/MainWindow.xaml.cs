@@ -1,0 +1,30 @@
+using Microsoft.UI.Xaml.Controls;
+using SongTile.Services;
+using Windows.Win32;
+using Windows.Win32.Foundation;
+using WinUIEx;
+
+namespace SongTile.Views;
+
+public sealed partial class MainWindow : WindowEx
+{
+    public MainWindow()
+    {
+        InitializeComponent();
+        Title = Strings.Get("AppName");
+        Navigation.SelectedItem = HomeItem;
+    }
+
+    public void ShowSettings() => Navigation.SelectedItem = Navigation.SettingsItem;
+
+    public void ShowToUser()
+    {
+        AppWindow.Show();
+        this.Restore();
+        Activate();
+        PInvoke.SetForegroundWindow((HWND)this.GetWindowHandle());
+    }
+
+    private void OnSelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args) =>
+        PageFrame.Navigate(args.IsSettingsSelected ? typeof(SettingsPage) : typeof(MainPage));
+}

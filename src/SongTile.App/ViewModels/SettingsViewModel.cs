@@ -1,0 +1,123 @@
+using System.Runtime.CompilerServices;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Serilog;
+using SongTile.Core.Library;
+using SongTile.Core.Protocol;
+using SongTile.Services;
+
+namespace SongTile.ViewModels;
+
+public sealed partial class SettingsViewModel : ObservableObject
+{
+    private readonly SettingsService _settings;
+    private string _apiKey;
+    private string _androidPackage;
+    private string _androidCert;
+    private bool _isSaved;
+    private string _errorMessage = "";
+
+    public SettingsViewModel(SettingsService settings)
+    {
+        _settings = settings;
+        _apiKey = settings.Current.ApiKey;
+        _androidPackage = settings.Current.AndroidPackage;
+        _androidCert = settings.Current.AndroidCert;
+    }
+
+    public string ApiKey { get => _apiKey; set => SetField(ref _apiKey, value); }
+
+    public string AndroidPackage { get => _androidPackage; set => SetField(ref _androidPackage, value); }
+
+    public string AndroidCert { get => _androidCert; set => SetField(ref _androidCert, value); }
+
+    // The switches are saved as soon as they change.
+    public bool CloseToTray
+    {
+        get => _settings.Current.CloseToTray;
+        set => Set(value, CloseToTray, s => s.CloseToTray = value);
+    }
+
+    public bool StartHidden
+    {
+        get => _settings.Current.StartHidden;
+        set => Set(value, StartHidden, s => s.StartHidden = value);
+    }
+
+    public bool Autostart
+    {
+        get => _settings.Current.Autostart;
+        set
+        {
+            if (value == Autostart) return;
+            Services.Autostart.Apply(value);
+            Set(value, Autostart, s => s.Autostart = value);
+        }
+    }
+
+    public bool IsSaved
+    {
+        get => _isSaved;
+        private set => SetProperty(ref _isSaved, value);
+    }
+
+    public string ErrorMessage
+    {
+        get => _errorMessage;
+        private set
+        {
+            if (SetProperty(ref _errorMessage, value)) OnPropertyChanged(nameof(HasError));
+        }
+    }
+
+    public bool HasError => ErrorMessage.Length > 0;
+
+    [RelayCommand]
+    private async Task SaveAsync(CancellationToken cancellationToken)
+    {
+        IsSaved = false;
+        var credentials = CredentialValidator.Normalize(new ApiCredentials(ApiKey, AndroidPackage, AndroidCert));
+        var problems = CredentialValidator.Validate(credentials);
+        if (problems.Count > 0)
+        {
+            ErrorMessage = string.Join(Environment.NewLine, problems.Select(p => Strings.Get($"Invalid_{p}")));
+            return;
+        }
+
+        var saved = await TrySaveAsync(
+            s => (s.ApiKey, s.AndroidPackage, s.AndroidCert) =
+                (credentials.ApiKey, credentials.AndroidPackage, credentials.AndroidCert),
+            cancellationToken);
+        IsSaved = saved;
+    }
+
+    private void Set(bool value, bool current, Action<AppSettings> change, [CallerMemberName] string? name = null)
+    {
+        if (value == current) return;
+
+        // The value changes at once; TrySaveAsync reports its own failures.
+        _ = TrySaveAsync(change, CancellationToken.None);
+        OnPropertyChanged(name);
+    }
+
+    private async Task<bool> TrySaveAsync(Action<AppSettings> change, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await _settings.UpdateAsync(change, cancellationToken);
+            ErrorMessage = "";
+            return true;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            Log.Error(ex, "Couldn't save settings");
+            ErrorMessage = Strings.Get("SettingsNotSaved");
+            return false;
+        }
+    }
+
+    private void SetField(ref string field, string value, [CallerMemberName] string? name = null)
+    {
+        if (SetProperty(ref field, value, name)) IsSaved = false;
+    }
+}

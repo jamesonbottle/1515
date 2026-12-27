@@ -1,0 +1,11 @@
+# Decisions
+
+| Question | Decision |
+|---|---|
+| When are notifications shown? | On every match. |
+| What makes two matches the same song? | `track_id`. When either side has none, artist and title, ignoring case. |
+| What does Alt+X do while already listening? | Cancels the search. |
+| "Open on YouTube" without a `youtube_id`? | Says which song was recognized and that it has no YouTube page. |
+| Product name | SongTile, kept from the first version. |
+| API key, Android package, certificate | Entered by the user in Settings, not kept in source. |
+| Locale | Fixed to `en-US` / `US`, the only one tested upstream. |

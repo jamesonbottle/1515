@@ -1,0 +1,146 @@
+using Serilog;
+using SongTile.Core.Audio;
+using SongTile.Core.Library;
+using SongTile.Core.Protocol;
+
+namespace SongTile.Core;
+
+public enum RecognitionState
+{
+    Idle,
+    Listening,
+    Searching,
+    NoMatch,
+    Error,
+}
+
+public sealed record RecognitionTiming(TimeSpan Listen, TimeSpan Total)
+{
+    /// <summary>The service closes at about 15-20 s; the client gives up at 20 s.</summary>
+    public static RecognitionTiming Default { get; } = new(TimeSpan.FromSeconds(15), TimeSpan.FromSeconds(20));
+}
+
+/// <summary>
+/// Runs one search at a time, for the window, the tray and the shortcut alike.
+/// Call it from one thread; its events are raised on that thread.
+/// </summary>
+public sealed class RecognitionController(
+    IPcmSource source,
+    IMusicRecognizer recognizer,
+    ILibraryStore store,
+    IArtworkCache artwork,
+    ILogger log,
+    RecognitionTiming timing)
+{
+    private CancellationTokenSource? _current;
+
+    public RecognitionState State { get; private set; }
+
+    public RecognitionError? Error { get; private set; }
+
+    public bool IsBusy => State is RecognitionState.Listening or RecognitionState.Searching;
+
+    public event EventHandler? StateChanged;
+
+    public event EventHandler<Song>? Matched;
+
+    public event EventHandler? LibraryChanged;
+
+    /// <summary>Cancels a running search, otherwise starts one.</summary>
+    public async Task ToggleAsync()
+    {
+        if (IsBusy) Cancel();
+        else await ListenAsync();
+    }
+
+    public void Cancel()
+    {
+        if (!IsBusy) return;
+        var running = _current;
+        _current = null;
+        Set(RecognitionState.Idle);
+        running?.Cancel();
+    }
+
+    public async Task ListenAsync()
+    {
+        if (IsBusy) return;
+
+        using var session = new CancellationTokenSource();
+        _current = session;
+        Set(RecognitionState.Listening);
+
+        // Wall clock: loopback delivers nothing during silence.
+        session.CancelAfter(timing.Total);
+        using var listen = CancellationTokenSource.CreateLinkedTokenSource(session.Token);
+        listen.CancelAfter(timing.Listen);
+
+        try
+        {
+            var settings = await store.GetSettingsAsync(session.Token);
+            var credentials = CredentialValidator.Normalize(settings.Credentials);
+            if (CredentialValidator.Validate(credentials).Count > 0)
+                throw new RecognitionException(RecognitionError.MissingCredentials, "Settings are incomplete.");
+
+            var stop = listen.Token;
+            var audio = OggOpusPipeline.EncodeAsync(await Task.Run(() => source.Open(stop), stop));
+            var match = await recognizer.RecognizeAsync(
+                audio,
+                credentials,
+                () => { if (_current == session) Set(RecognitionState.Searching); },
+                session.Token);
+            await listen.CancelAsync();   // stop capture
+
+            if (_current != session) return;
+            if (match is null) Set(RecognitionState.NoMatch);
+            else await SaveAsync(match, session);
+        }
+        catch (Exception ex)
+        {
+            await listen.CancelAsync();
+            if (_current != session) return;   // cancelled by the user
+
+            var error = ex switch
+            {
+                RecognitionException known => known.Error,
+                OperationCanceledException => RecognitionError.Timeout,
+                _ => RecognitionError.Failed,
+            };
+            log.Error(ex, "Search failed: {Error}", error);
+            Set(RecognitionState.Error, error);
+        }
+        finally
+        {
+            if (_current == session) _current = null;
+        }
+    }
+
+    private async Task SaveAsync(RecognizedSong match, CancellationTokenSource session)
+    {
+        var song = await store.SaveMatchAsync(match, DateTime.UtcNow, CancellationToken.None);
+        _current = null;
+        Set(RecognitionState.Idle);
+        LibraryChanged?.Invoke(this, EventArgs.Empty);
+        Matched?.Invoke(this, song);
+
+        try
+        {
+            // The session's 20 s is for the search; a cover gets its own limit from HttpClient.
+            var file = await artwork.GetAsync(song.ArtworkUrl, CancellationToken.None);
+            if (file is null || file == song.ArtworkFile) return;
+            await store.SetArtworkAsync(song.Id, file, CancellationToken.None);
+            LibraryChanged?.Invoke(this, EventArgs.Empty);
+        }
+        catch (Exception ex)
+        {
+            log.Warning(ex, "Couldn't save artwork");
+        }
+    }
+
+    private void Set(RecognitionState state, RecognitionError? error = null)
+    {
+        State = state;
+        Error = error;
+        StateChanged?.Invoke(this, EventArgs.Empty);
+    }
+}

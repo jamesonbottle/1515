@@ -1,54 +1,178 @@
-using System.Runtime.CompilerServices;
+using Grpc.Core;
 using SongTile.Core.Audio;
-using SongTile.Core.Diagnostics;
-using SongTile.Core.Recognition;
-using SongTile.Core.Settings;
+using SongTile.Core.Library;
+using SongTile.Core.Protocol;
+using Proto = Speech.S3;
+
+[assembly: Parallelize(Scope = ExecutionScope.ClassLevel)]
 
 namespace SongTile.Core.Tests;
 
-internal static class Sample
+internal static class Samples
 {
-    public static readonly AppSettings Settings = new(ApiKey: "test-key", AndroidCert: new string('A', 40));
+    public static readonly ApiCredentials Credentials = new("test-key", "com.example.app", new string('A', 40));
 
-    /// <summary>A block of 440 Hz tone, 200 ms by default.</summary>
-    public static byte[] Tone(int samples = 3200)
+    public static RecognizedSong Song(string title = "Title", string artist = "Artist", long? trackId = null) =>
+        new(title, artist, "Album", null, trackId, null, null);
+
+    public static Proto.Response Match(params Proto.Song[] songs)
     {
-        var pcm = new byte[samples * 2];
-        for (var i = 0; i < samples; i++)
+        var matches = new Proto.Matches();
+        matches.Songs.AddRange(songs);
+        return new() { Result = new Proto.Result { Matches = matches } };
+    }
+
+    public static Proto.Song ProtoSong(string title) => new()
+    {
+        Score = 1,
+        Metadata = new Proto.Metadata { Title = title, Artist = "Artist", Album = "Album", TrackId = 7, YoutubeId = "abc" },
+    };
+
+    public static async IAsyncEnumerable<byte[]> Audio(int chunks)
+    {
+        for (var i = 0; i < chunks; i++)
         {
-            var value = (short)(12000 * Math.Sin(2 * Math.PI * 440 * i / AudioFormat.SampleRate));
-            BitConverter.TryWriteBytes(pcm.AsSpan(i * 2), value);
+            await Task.Yield();
+            yield return [1, 2, 3];
         }
-        return pcm;
     }
 }
 
-internal sealed class MemorySettingsStore(AppSettings settings) : ISettingsStore
+/// <summary>A temporary folder that is removed afterwards.</summary>
+internal sealed class TempFolder : IDisposable
 {
-    public AppSettings Current { get; private set; } = settings;
-    public AppSettings Load() => Current;
-    public void Save(AppSettings value) => Current = value;
-}
+    public string Path { get; } = Directory.CreateTempSubdirectory("songtile").FullName;
 
-internal sealed class NullLog : IAppLog
-{
-    public void Error(string message, Exception exception) { }
-}
+    public string File(string name) => System.IO.Path.Combine(Path, name);
 
-internal sealed class SilentAudioSource : IAudioSource
-{
-    public async IAsyncEnumerable<byte[]> CaptureAsync(
-        AudioInput input, [EnumeratorCancellation] CancellationToken cancellationToken)
+    public void Dispose()
     {
-        await Task.Delay(Timeout.Infinite, cancellationToken);
-        yield break;
+        try
+        {
+            Directory.Delete(Path, recursive: true);
+        }
+        catch (IOException)
+        {
+        }
     }
 }
 
-internal sealed class FakeRecognizer(Func<CancellationToken, Task<IReadOnlyList<Song>>> answer) : ISongRecognizer
+/// <summary>Stands in for Google, so tests never leave the machine.</summary>
+internal sealed class FakeService : CallInvoker
 {
-    public Task<IReadOnlyList<Song>> RecognizeAsync(
-        Func<CancellationToken, IAsyncEnumerable<byte[]>> audio,
-        AppSettings settings,
-        CancellationToken cancellationToken) => answer(cancellationToken);
+    private readonly TaskCompletionSource _inputEnded = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    public List<Proto.Request> Requests { get; } = [];
+
+    public Metadata? Headers { get; private set; }
+
+    public List<Proto.Response> Responses { get; } = [];
+
+    public Exception? Failure { get; init; }
+
+    public override AsyncDuplexStreamingCall<TRequest, TResponse> AsyncDuplexStreamingCall<TRequest, TResponse>(
+        Method<TRequest, TResponse> method, string? host, CallOptions options)
+    {
+        Headers = options.Headers;
+        return new(
+            (IClientStreamWriter<TRequest>)(object)new Writer(this),
+            (IAsyncStreamReader<TResponse>)(object)new Reader(this),
+            Task.FromResult(new Metadata()),
+            () => Status.DefaultSuccess,
+            () => [],
+            () => { });
+    }
+
+    public override TResponse BlockingUnaryCall<TRequest, TResponse>(
+        Method<TRequest, TResponse> method, string? host, CallOptions options, TRequest request) =>
+        throw new NotSupportedException();
+
+    public override AsyncUnaryCall<TResponse> AsyncUnaryCall<TRequest, TResponse>(
+        Method<TRequest, TResponse> method, string? host, CallOptions options, TRequest request) =>
+        throw new NotSupportedException();
+
+    public override AsyncServerStreamingCall<TResponse> AsyncServerStreamingCall<TRequest, TResponse>(
+        Method<TRequest, TResponse> method, string? host, CallOptions options, TRequest request) =>
+        throw new NotSupportedException();
+
+    public override AsyncClientStreamingCall<TRequest, TResponse> AsyncClientStreamingCall<TRequest, TResponse>(
+        Method<TRequest, TResponse> method, string? host, CallOptions options) =>
+        throw new NotSupportedException();
+
+    private sealed class Writer(FakeService service) : IClientStreamWriter<Proto.Request>
+    {
+        public WriteOptions? WriteOptions { get; set; }
+
+        public Task WriteAsync(Proto.Request message)
+        {
+            service.Requests.Add(message);
+            return Task.CompletedTask;
+        }
+
+        public Task CompleteAsync()
+        {
+            service._inputEnded.TrySetResult();
+            return Task.CompletedTask;
+        }
+    }
+
+    // Answers once all the audio has arrived.
+    private sealed class Reader(FakeService service) : IAsyncStreamReader<Proto.Response>
+    {
+        private int _next = -1;
+
+        public Proto.Response Current => service.Responses[_next];
+
+        public async Task<bool> MoveNext(CancellationToken cancellationToken)
+        {
+            if (service.Failure is { } failure) throw failure;
+            await service._inputEnded.Task.WaitAsync(cancellationToken);
+            return ++_next < service.Responses.Count;
+        }
+    }
+}
+
+/// <summary>Silence until the stop token fires, like a loopback capture.</summary>
+internal sealed class FakePcmSource(Exception? failure = null) : IPcmSource
+{
+    public IPcmStream Open(CancellationToken stop) => failure is null ? new Stream(stop) : throw failure;
+
+    private sealed class Stream(CancellationToken stop) : IPcmStream
+    {
+        public int Read(byte[] buffer)
+        {
+            if (stop.WaitHandle.WaitOne(TimeSpan.FromMilliseconds(5))) return 0;
+            Array.Clear(buffer);
+            return buffer.Length;
+        }
+
+        public void Dispose()
+        {
+        }
+    }
+}
+
+internal sealed class FakeRecognizer(Func<Action, CancellationToken, Task<RecognizedSong?>> answer) : IMusicRecognizer
+{
+    public Task<RecognizedSong?> RecognizeAsync(
+        IAsyncEnumerable<byte[]> audio,
+        ApiCredentials credentials,
+        Action audioSent,
+        CancellationToken cancellationToken) => answer(audioSent, cancellationToken);
+}
+
+internal sealed class NoArtwork : IArtworkCache
+{
+    public Task<string?> GetAsync(string? url, CancellationToken cancellationToken) => Task.FromResult<string?>(null);
+}
+
+internal sealed class FakeHttp(Func<HttpResponseMessage> respond) : HttpMessageHandler
+{
+    public int Calls { get; private set; }
+
+    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    {
+        Calls++;
+        return Task.FromResult(respond());
+    }
 }

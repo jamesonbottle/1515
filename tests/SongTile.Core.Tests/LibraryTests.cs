@@ -1,0 +1,115 @@
+using System.Net;
+using SongTile.Core.Library;
+using SQLite;
+
+namespace SongTile.Core.Tests;
+
+[TestClass]
+public sealed class LibraryTests
+{
+    private static readonly DateTime Start = new(2026, 12, 1, 0, 0, 0, DateTimeKind.Utc);
+    private static CancellationToken None => CancellationToken.None;
+
+    [TestMethod]
+    public async Task RepeatMatchMovesToTheTop()
+    {
+        using var folder = new TempFolder();
+        await using var store = new SqliteLibraryStore(folder.File("library.db"));
+
+        await store.SaveMatchAsync(Samples.Song("One", trackId: 1), Start, None);
+        await store.SaveMatchAsync(Samples.Song("Two", trackId: 2), Start.AddMinutes(1), None);
+        await store.SaveMatchAsync(Samples.Song("One", trackId: 1), Start.AddMinutes(2), None);
+
+        var songs = await store.GetSongsAsync(None);
+        CollectionAssert.AreEqual(new[] { "One", "Two" }, songs.Select(s => s.Title).ToArray());
+    }
+
+    [TestMethod]
+    public async Task FallsBackToArtistAndTitleWithoutATrackId()
+    {
+        using var folder = new TempFolder();
+        await using var store = new SqliteLibraryStore(folder.File("library.db"));
+
+        await store.SaveMatchAsync(Samples.Song("Song"), Start, None);
+        await store.SaveMatchAsync(Samples.Song("SONG", trackId: 5), Start, None);
+        Assert.HasCount(1, await store.GetSongsAsync(None));
+
+        // Two different track IDs are two songs, even with the same name.
+        await store.SaveMatchAsync(Samples.Song("Song", trackId: 6), Start, None);
+        Assert.HasCount(2, await store.GetSongsAsync(None));
+    }
+
+    [TestMethod]
+    public async Task DeletesSongsAndKeepsSettings()
+    {
+        using var folder = new TempFolder();
+        var path = folder.File("library.db");
+        await using (var store = new SqliteLibraryStore(path))
+        {
+            var song = await store.SaveMatchAsync(Samples.Song(), Start, None);
+            await store.DeleteSongAsync(song.Id, None);
+            Assert.IsEmpty(await store.GetSongsAsync(None));
+
+            var settings = await store.GetSettingsAsync(None);
+            Assert.IsTrue(settings.CloseToTray);
+            Assert.IsFalse(settings.Autostart);
+            settings.ApiKey = "test-key";
+            settings.StartHidden = true;
+            await store.SaveSettingsAsync(settings, None);
+        }
+
+        await using var reopened = new SqliteLibraryStore(path);
+        var saved = await reopened.GetSettingsAsync(None);
+        Assert.AreEqual("test-key", saved.ApiKey);
+        Assert.IsTrue(saved.StartHidden);
+    }
+
+    [TestMethod]
+    public async Task RefusesANewerSchema()
+    {
+        using var folder = new TempFolder();
+        var path = folder.File("library.db");
+        var db = new SQLiteAsyncConnection(path);
+        await db.ExecuteAsync($"PRAGMA user_version = {SqliteLibraryStore.SchemaVersion + 1}");
+        await db.CloseAsync();
+
+        await using var store = new SqliteLibraryStore(path);
+        await Assert.ThrowsExactlyAsync<InvalidOperationException>(() => store.GetSongsAsync(None));
+    }
+
+    [TestMethod]
+    public async Task ArtworkIsDownloadedOnce()
+    {
+        using var folder = new TempFolder();
+        using var handler = new FakeHttp(() => new(HttpStatusCode.OK) { Content = new ByteArrayContent([1, 2, 3]) });
+        using var http = new HttpClient(handler);
+        var cache = new ArtworkCache(http, folder.File("art"));
+
+        var first = await cache.GetAsync("https://example.invalid/cover", None);
+        var second = await cache.GetAsync("https://example.invalid/cover", None);
+
+        Assert.AreEqual(first, second);
+        Assert.IsTrue(File.Exists(first));
+        Assert.AreEqual(1, handler.Calls);
+    }
+
+    [TestMethod]
+    public async Task MissingArtworkIsNull()
+    {
+        using var folder = new TempFolder();
+        using var handler = new FakeHttp(() => new(HttpStatusCode.NotFound));
+        using var http = new HttpClient(handler);
+        var cache = new ArtworkCache(http, folder.File("art"));
+
+        Assert.IsNull(await cache.GetAsync("https://example.invalid/cover", None));
+        Assert.IsNull(await cache.GetAsync("file:///c:/secret", None));
+        Assert.IsNull(await cache.GetAsync(null, None));
+    }
+
+    [TestMethod]
+    public void YouTubeLinkNeedsAnId()
+    {
+        Assert.IsNull(YouTubeLink.For(null));
+        Assert.AreEqual("https://www.youtube.com/watch?v=abc", YouTubeLink.For("abc")!.AbsoluteUri);
+    }
+}

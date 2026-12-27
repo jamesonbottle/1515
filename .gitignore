@@ -1,10 +1,11 @@
 bin/
 obj/
 publish/
+dist/
 .vs/
 .idea/
 *.user
 *.log
 TestResults/
-# Local secrets and settings never belong in the repo
-settings.json
+# The portable app keeps the user's key, library and logs here
+data/

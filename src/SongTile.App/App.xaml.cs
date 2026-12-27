@@ -1,0 +1,196 @@
+using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
+using Grpc.Net.Client;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.UI.Dispatching;
+using Microsoft.UI.Xaml;
+using Serilog;
+using SongTile.Core;
+using SongTile.Core.Audio;
+using SongTile.Core.Library;
+using SongTile.Core.Protocol;
+using SongTile.Services;
+using SongTile.ViewModels;
+using SongTile.Views;
+using Proto = Speech.S3;
+
+namespace SongTile;
+
+[SuppressMessage("Design", "CA1001", Justification = "The host is disposed in QuitAsync.")]
+public partial class App : Application
+{
+    // A portable app: everything it writes sits next to the exe.
+    private static readonly string DataFolder = Path.Combine(AppContext.BaseDirectory, "data");
+
+    private const string DatabaseFile = "songtile.db";
+    private const string ArtworkFolder = "art";
+    private const string LogFile = "logs/songtile-.log";
+    private const int LogFilesKept = 7;
+    private const string ArtworkClient = "artwork";
+
+    private DispatcherQueue? _dispatcher;
+    private IHost? _host;
+    private MainWindow? _window;
+    private bool _quitting;
+
+    public App()
+    {
+        Log.Logger = new LoggerConfiguration()
+            .WriteTo.File(
+                Path.Combine(DataFolder, LogFile),
+                rollingInterval: RollingInterval.Day,
+                retainedFileCountLimit: LogFilesKept,
+                formatProvider: CultureInfo.InvariantCulture)
+            .CreateLogger();
+
+        UnhandledException += (_, e) =>
+        {
+            Log.Error(e.Exception, "Unhandled UI exception");
+            e.Handled = true;
+        };
+        AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+        {
+            Log.Fatal(e.ExceptionObject as Exception, "Unhandled exception");
+            Log.CloseAndFlush();
+        };
+        TaskScheduler.UnobservedTaskException += (_, e) =>
+        {
+            Log.Error(e.Exception, "Unobserved task exception");
+            e.SetObserved();
+        };
+
+        InitializeComponent();
+
+        // The app lives in the tray, so hiding the last window must not end it.
+        DispatcherShutdownMode = DispatcherShutdownMode.OnExplicitShutdown;
+    }
+
+    public static T Get<T>() where T : notnull => ((App)Current)._host!.Services.GetRequiredService<T>();
+
+    public void ShowFromAnotherThread() => _dispatcher?.TryEnqueue(() => _window?.ShowToUser());
+
+    protected override async void OnLaunched(LaunchActivatedEventArgs args)
+    {
+        _dispatcher = DispatcherQueue.GetForCurrentThread();
+        try
+        {
+            await StartAsync();
+        }
+        catch (Exception ex)
+        {
+            Log.Fatal(ex, "Couldn't start");
+            await Log.CloseAndFlushAsync();
+            Exit();
+        }
+    }
+
+    private static IHost BuildHost()
+    {
+        var builder = Host.CreateApplicationBuilder(
+            new HostApplicationBuilderSettings { ContentRootPath = AppContext.BaseDirectory, DisableDefaults = true });
+        var services = builder.Services;
+
+        services.AddHttpClient(ArtworkClient).AddStandardResilienceHandler();
+        services.AddSingleton(Log.Logger);
+        services.AddSingleton(_ => GrpcChannel.ForAddress(ProtocolConstants.Endpoint));
+        services.AddSingleton(p =>
+            new Proto.S3StubbyClientConnectorService.S3StubbyClientConnectorServiceClient(
+                p.GetRequiredService<GrpcChannel>()));
+        services.AddSingleton<IMusicRecognizer, S3Recognizer>();
+        services.AddSingleton<IPcmSource, WasapiLoopbackSource>();
+        services.AddSingleton<ILibraryStore>(_ => new SqliteLibraryStore(Path.Combine(DataFolder, DatabaseFile)));
+        services.AddSingleton<IArtworkCache>(p => new ArtworkCache(
+            p.GetRequiredService<IHttpClientFactory>().CreateClient(ArtworkClient),
+            Path.Combine(DataFolder, ArtworkFolder)));
+        services.AddSingleton(RecognitionTiming.Default);
+        services.AddSingleton<RecognitionController>();
+        services.AddSingleton<SettingsService>();
+        services.AddSingleton<IShell, Shell>();
+        services.AddSingleton<MainViewModel>();
+        services.AddTransient<SettingsViewModel>();
+        services.AddSingleton<OverlayService>();
+        services.AddSingleton<NotificationService>();
+        services.AddSingleton<TrayService>();
+        services.AddSingleton<HotkeyService>();
+        return builder.Build();
+    }
+
+    private async Task StartAsync()
+    {
+        _host = BuildHost();
+        var settings = Get<SettingsService>();
+        var viewModel = Get<MainViewModel>();
+        var controller = Get<RecognitionController>();
+
+        await settings.LoadAsync(CancellationToken.None);
+        await viewModel.LoadAsync(CancellationToken.None);
+        Autostart.Apply(settings.Current.Autostart);
+
+        var window = _window = new MainWindow();
+        viewModel.SettingsRequested += (_, _) =>
+        {
+            window.ShowSettings();
+            window.ShowToUser();
+        };
+        window.AppWindow.Closing += async (_, e) =>
+        {
+            if (_quitting) return;
+            e.Cancel = true;
+            if (settings.Current.CloseToTray) window.AppWindow.Hide();
+            else await QuitAsync();
+        };
+
+        Get<OverlayService>().Attach(controller);
+
+        var notifications = Get<NotificationService>();
+        notifications.Clicked += (_, _) => ShowFromAnotherThread();
+        notifications.Register();
+        controller.Matched += (_, song) => notifications.ShowMatch(song);
+
+        var tray = Get<TrayService>();
+        tray.ListenRequested += (_, _) => viewModel.ListenCommand.Execute(null);
+        tray.OpenRequested += (_, _) => window.ShowToUser();
+        tray.QuitRequested += async (_, _) => await QuitAsync();
+        tray.Show();
+
+        var hotkey = Get<HotkeyService>();
+        hotkey.Pressed += (_, _) => viewModel.ListenCommand.Execute(null);
+        var shortcutTaken = !hotkey.Register(window);
+        if (shortcutTaken)
+        {
+            Log.Warning("The global shortcut is already taken");
+            viewModel.ShowShortcutTaken();
+        }
+
+        var needsSetup = CredentialValidator.Validate(settings.Current.Credentials).Count > 0;
+        if (needsSetup) window.ShowSettings();
+        if (needsSetup || !settings.Current.StartHidden) window.ShowToUser();
+        else if (shortcutTaken) notifications.ShowText(Strings.Get("ShortcutTaken"));
+    }
+
+    private async Task QuitAsync()
+    {
+        if (_quitting) return;
+        _quitting = true;
+        try
+        {
+            Get<RecognitionController>().Cancel();
+            Get<HotkeyService>().Dispose();
+            Get<TrayService>().Dispose();
+            Get<NotificationService>().Dispose();
+            Get<OverlayService>().Close();
+            _window?.Close();
+            await ((IAsyncDisposable)_host!).DisposeAsync();
+        }
+        catch (Exception ex)
+        {
+            Log.Warning(ex, "Couldn't shut down cleanly");
+        }
+        finally
+        {
+            await Log.CloseAndFlushAsync();
+            Exit();
+        }
+    }
+}

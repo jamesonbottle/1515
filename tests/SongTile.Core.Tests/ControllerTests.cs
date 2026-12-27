@@ -1,0 +1,138 @@
+using Serilog;
+using SongTile.Core.Library;
+using SongTile.Core.Protocol;
+
+namespace SongTile.Core.Tests;
+
+[TestClass]
+public sealed class ControllerTests
+{
+    private static readonly RecognitionTiming Quick = new(TimeSpan.FromMilliseconds(200), TimeSpan.FromSeconds(2));
+
+    [TestMethod]
+    public async Task MatchIsSavedAndReported()
+    {
+        await using var app = await App.CreateAsync((sent, _) =>
+        {
+            sent();
+            return Task.FromResult<RecognizedSong?>(Samples.Song("Found"));
+        });
+        var states = new List<RecognitionState>();
+        app.Controller.StateChanged += (_, _) => states.Add(app.Controller.State);
+        Song? matched = null;
+        app.Controller.Matched += (_, song) => matched = song;
+
+        await app.Controller.ListenAsync();
+
+        Assert.AreEqual("Found", matched!.Title);
+        CollectionAssert.AreEqual(
+            new[] { RecognitionState.Listening, RecognitionState.Searching, RecognitionState.Idle }, states);
+        Assert.HasCount(1, await app.Store.GetSongsAsync(CancellationToken.None));
+    }
+
+    [TestMethod]
+    public async Task NoMatchIsAState()
+    {
+        await using var app = await App.CreateAsync((_, _) => Task.FromResult<RecognizedSong?>(null));
+
+        await app.Controller.ListenAsync();
+
+        Assert.AreEqual(RecognitionState.NoMatch, app.Controller.State);
+    }
+
+    [TestMethod]
+    public async Task ToggleWhileListeningCancels()
+    {
+        await using var app = await App.CreateAsync(Never);
+
+        var search = app.Controller.ToggleAsync();
+        Assert.IsTrue(app.Controller.IsBusy);
+        await app.Controller.ToggleAsync();
+        await search;
+
+        Assert.AreEqual(RecognitionState.Idle, app.Controller.State);
+        Assert.IsNull(app.Controller.Error);
+    }
+
+    [TestMethod]
+    public async Task GivesUpAfterTheTotalTime()
+    {
+        await using var app = await App.CreateAsync(Never);
+
+        await app.Controller.ListenAsync();
+
+        Assert.AreEqual(RecognitionError.Timeout, app.Controller.Error);
+    }
+
+    [TestMethod]
+    public async Task MissingOutputDeviceIsReported()
+    {
+        await using var app = await App.CreateAsync(
+            Never, new FakePcmSource(new RecognitionException(RecognitionError.NoOutputDevice, "none")));
+
+        await app.Controller.ListenAsync();
+
+        Assert.AreEqual(RecognitionError.NoOutputDevice, app.Controller.Error);
+    }
+
+    [TestMethod]
+    public async Task IncompleteSettingsNeverStartACapture()
+    {
+        await using var app = await App.CreateAsync(Never, configured: false);
+
+        await app.Controller.ListenAsync();
+
+        Assert.AreEqual(RecognitionError.MissingCredentials, app.Controller.Error);
+    }
+
+    private static async Task<RecognizedSong?> Never(Action sent, CancellationToken cancellationToken)
+    {
+        await Task.Delay(Timeout.Infinite, cancellationToken);
+        return null;
+    }
+
+    private sealed class App : IAsyncDisposable
+    {
+        private readonly TempFolder _folder = new();
+        private readonly Serilog.Core.Logger _log = new LoggerConfiguration().CreateLogger();
+
+        public SqliteLibraryStore Store { get; private set; } = null!;
+
+        public RecognitionController Controller { get; private set; } = null!;
+
+        public static async Task<App> CreateAsync(
+            Func<Action, CancellationToken, Task<RecognizedSong?>> answer,
+            FakePcmSource? source = null,
+            bool configured = true)
+        {
+            var app = new App();
+            app.Store = new SqliteLibraryStore(app._folder.File("library.db"));
+            if (configured)
+            {
+                await app.Store.SaveSettingsAsync(
+                    new AppSettings
+                    {
+                        ApiKey = Samples.Credentials.ApiKey,
+                        AndroidCert = Samples.Credentials.AndroidCert,
+                    },
+                    CancellationToken.None);
+            }
+
+            app.Controller = new RecognitionController(
+                source ?? new FakePcmSource(),
+                new FakeRecognizer(answer),
+                app.Store,
+                new NoArtwork(),
+                app._log,
+                Quick);
+            return app;
+        }
+
+        public async ValueTask DisposeAsync()
+        {
+            await Store.DisposeAsync();
+            _log.Dispose();
+            _folder.Dispose();
+        }
+    }
+}

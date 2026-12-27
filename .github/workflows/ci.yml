@@ -1,0 +1,59 @@
+name: ci
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Build
+        run: dotnet build SongTile.slnx -c Release -p:Platform=x64
+
+      - name: Test
+        run: dotnet test tests/SongTile.Core.Tests -c Release
+
+      - name: Publish and zip
+        shell: pwsh
+        run: |
+          dotnet publish src/SongTile.App -c Release -r win-x64 --self-contained -o publish/x64
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Compress-Archive publish/x64/* SongTile-win-x64.zip
+
+      - name: Unzip and check that the app starts
+        shell: pwsh
+        run: |
+          Expand-Archive SongTile-win-x64.zip unzipped
+          $app = Start-Process unzipped/SongTile.exe -PassThru
+          Start-Sleep -Seconds 15
+          Get-Content unzipped/data/logs/*.log -ErrorAction SilentlyContinue
+          if ($app.HasExited) { throw "SongTile exited with code $($app.ExitCode)" }
+          if (-not (Test-Path unzipped/data/songtile.db)) { throw "No database was created" }
+
+          # A second copy hands over to the first and exits.
+          $second = Start-Process unzipped/SongTile.exe -PassThru
+          if (-not $second.WaitForExit(15000)) { throw "A second copy kept running" }
+          if ($app.HasExited) { throw "The first copy exited" }
+
+          if (Get-ChildItem unzipped/data/logs/*.log -ErrorAction SilentlyContinue | Select-String '\[(ERR|FTL)\]') {
+            throw "The log has errors"
+          }
+          Stop-Process -Id $app.Id
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: SongTile-win-x64
+          path: SongTile-win-x64.zip

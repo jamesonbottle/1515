@@ -25,6 +25,9 @@ public sealed partial class MainWindow : WindowEx
         PInvoke.SetForegroundWindow((HWND)this.GetWindowHandle());
     }
 
-    private void OnSelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args) =>
+    private void OnSelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
+    {
+        sender.Header = Strings.Get(args.IsSettingsSelected ? "PageSettings" : "PageHome");
         PageFrame.Navigate(args.IsSettingsSelected ? typeof(SettingsPage) : typeof(MainPage));
+    }
 }

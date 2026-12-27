@@ -8,10 +8,10 @@
   <data name="NavHome.Content" xml:space="preserve"><value>Home</value></data>
   <data name="Listen" xml:space="preserve"><value>Listen</value></data>
   <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
-  <data name="State_Idle" xml:space="preserve"><value>Ready</value></data>
+  <data name="State_Idle" xml:space="preserve"><value>Tap to identify a song</value></data>
   <data name="State_Listening" xml:space="preserve"><value>Listening to this PC…</value></data>
   <data name="State_Searching" xml:space="preserve"><value>Searching…</value></data>
-  <data name="State_NoMatch" xml:space="preserve"><value>No match.</value></data>
+  <data name="State_NoMatch" xml:space="preserve"><value>No match. Try again.</value></data>
   <data name="State_Error" xml:space="preserve"><value>Search failed.</value></data>
   <data name="Error_NoNetwork" xml:space="preserve"><value>Can't reach Google. Check your internet connection.</value></data>
   <data name="Error_Timeout" xml:space="preserve"><value>Google didn't answer in time.</value></data>
@@ -21,7 +21,7 @@
   <data name="Error_MissingCredentials" xml:space="preserve"><value>Enter the values in Settings first.</value></data>
   <data name="Error_Failed" xml:space="preserve"><value>Something went wrong. Details are in the log.</value></data>
   <data name="ActionYouTube.Content" xml:space="preserve"><value>Open on YouTube</value></data>
-  <data name="ActionCopy.Content" xml:space="preserve"><value>Copy artist - title</value></data>
+  <data name="ActionCopy.Content" xml:space="preserve"><value>Copy</value></data>
   <data name="ActionDelete.Content" xml:space="preserve"><value>Delete</value></data>
   <data name="NoYouTubePage" xml:space="preserve"><value>“{0}” was recognized, but it has no YouTube page.</value></data>
   <data name="LibraryEmpty.Text" xml:space="preserve"><value>Songs you recognize appear here.</value></data>
@@ -54,4 +54,7 @@
   <data name="SettingsAutostartSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Start with Windows</value></data>
   <data name="SettingsOverlayHeading.Text" xml:space="preserve"><value>Searching overlay</value></data>
   <data name="SettingsOverlayOpacity.Header" xml:space="preserve"><value>Background opacity (%)</value></data>
+  <data name="PageHome" xml:space="preserve"><value>Home</value></data>
+  <data name="PageSettings" xml:space="preserve"><value>Settings</value></data>
+  <data name="ActionCopy.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Copy artist - title</value></data>
 </root>

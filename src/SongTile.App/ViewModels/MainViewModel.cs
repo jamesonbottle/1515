@@ -13,6 +13,9 @@ namespace SongTile.ViewModels;
 
 public sealed partial class MainViewModel : ObservableObject
 {
+    private const string ListenIcon = "\uE8D6";   // music note
+    private const string CancelIcon = "\uE71A";   // stop
+
     private static CompositeFormat? s_noYouTubePage;
 
     private readonly RecognitionController _controller;
@@ -41,6 +44,8 @@ public sealed partial class MainViewModel : ObservableObject
 
     public string ListenLabel => Strings.Get(IsBusy ? "Cancel" : "Listen");
 
+    public string ListenGlyph => IsBusy ? CancelIcon : ListenIcon;
+
     public string Status => Strings.Get($"State_{_controller.State}");
 
     public bool HasError => _controller.Error is not null;
@@ -62,16 +67,8 @@ public sealed partial class MainViewModel : ObservableObject
     public SongViewModel? SelectedSong
     {
         get => _selectedSong;
-        set
-        {
-            if (!SetProperty(ref _selectedSong, value)) return;
-            OpenOnYouTubeCommand.NotifyCanExecuteChanged();
-            CopyCommand.NotifyCanExecuteChanged();
-            DeleteCommand.NotifyCanExecuteChanged();
-        }
+        set => SetProperty(ref _selectedSong, value);
     }
-
-    private bool HasSelection => SelectedSong is not null;
 
     private static CompositeFormat NoYouTubePage =>
         s_noYouTubePage ??= CompositeFormat.Parse(Strings.Get("NoYouTubePage"));
@@ -81,7 +78,7 @@ public sealed partial class MainViewModel : ObservableObject
         var songs = await _store.GetSongsAsync(cancellationToken);
         var selected = SelectedSong?.Id;
         Songs.Clear();
-        foreach (var song in songs) Songs.Add(new SongViewModel(song));
+        foreach (var song in songs) Songs.Add(new SongViewModel(song, this));
         SelectedSong = Songs.FirstOrDefault(s => s.Id == selected);
         OnPropertyChanged(nameof(IsEmpty));
     }
@@ -96,25 +93,26 @@ public sealed partial class MainViewModel : ObservableObject
         await _controller.ToggleAsync();
     }
 
-    [RelayCommand(CanExecute = nameof(HasSelection))]
-    private async Task OpenOnYouTubeAsync()
+    // A row passes itself; the keyboard shortcuts pass nothing and mean the selected row.
+    [RelayCommand]
+    private async Task OpenOnYouTubeAsync(SongViewModel? song)
     {
-        if (SelectedSong is not { } song) return;
-        if (YouTubeLink.For(song.YoutubeId) is { } link) await _shell.OpenAsync(link);
-        else Show(string.Format(CultureInfo.CurrentCulture, NoYouTubePage, song.Title));
+        if ((song ?? SelectedSong) is not { } target) return;
+        if (YouTubeLink.For(target.YoutubeId) is { } link) await _shell.OpenAsync(link);
+        else Show(string.Format(CultureInfo.CurrentCulture, NoYouTubePage, target.Title));
     }
 
-    [RelayCommand(CanExecute = nameof(HasSelection))]
-    private void Copy()
+    [RelayCommand]
+    private void Copy(SongViewModel? song)
     {
-        if (SelectedSong is { } song) _shell.Copy($"{song.Artist} - {song.Title}");
+        if ((song ?? SelectedSong) is { } target) _shell.Copy($"{target.Artist} - {target.Title}");
     }
 
-    [RelayCommand(CanExecute = nameof(HasSelection))]
-    private async Task DeleteAsync(CancellationToken cancellationToken)
+    [RelayCommand]
+    private async Task DeleteAsync(SongViewModel? song, CancellationToken cancellationToken)
     {
-        if (SelectedSong is not { } song) return;
-        await _store.DeleteSongAsync(song.Id, cancellationToken);
+        if ((song ?? SelectedSong) is not { } target) return;
+        await _store.DeleteSongAsync(target.Id, cancellationToken);
         await LoadAsync(cancellationToken);
     }
 
@@ -140,6 +138,7 @@ public sealed partial class MainViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(IsBusy));
         OnPropertyChanged(nameof(ListenLabel));
+        OnPropertyChanged(nameof(ListenGlyph));
         OnPropertyChanged(nameof(Status));
         OnPropertyChanged(nameof(HasError));
         OnPropertyChanged(nameof(ErrorMessage));

@@ -16,16 +16,16 @@
         </Grid.Resources>
 
         <!-- A plain square-cornered box in the window's top-right corner; the rest is see-through. -->
-        <Border HorizontalAlignment="Right" VerticalAlignment="Top" MinWidth="136" Padding="12,8">
+        <Border HorizontalAlignment="Right" VerticalAlignment="Top" MinWidth="{StaticResource OverlayMinWidth}" Padding="{StaticResource OverlayPadding}">
             <!-- Opacity is on the brush, so only the background fades and the text stays solid. -->
             <Border.Background>
-                <SolidColorBrush x:Name="Tint" Color="#202020" />
+                <SolidColorBrush x:Name="Tint" Color="{StaticResource OverlayBackgroundColor}" />
             </Border.Background>
             <!-- The dot is its own text, so it can blink without moving the word. -->
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
                 <!-- BodyTextBlockStyle uses WinUI's default font: Segoe UI Variable on Windows 11. -->
-                <TextBlock x:Uid="OverlaySearching" Foreground="#D0D0D0" Style="{StaticResource BodyTextBlockStyle}" />
-                <TextBlock x:Name="Dot" Text="." Foreground="#D0D0D0" Style="{StaticResource BodyTextBlockStyle}" />
+                <TextBlock x:Uid="OverlaySearching" Foreground="{StaticResource OverlayTextBrush}" Style="{StaticResource BodyTextBlockStyle}" />
+                <TextBlock x:Name="Dot" Text="." Foreground="{StaticResource OverlayTextBrush}" Style="{StaticResource BodyTextBlockStyle}" />
             </StackPanel>
         </Border>
     </Grid>

@@ -9,22 +9,29 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SectionSpacing}">
-            <Button x:Name="ListenButton" Command="{x:Bind ViewModel.ListenCommand}"
-                    Content="{x:Bind ViewModel.ListenLabel, Mode=OneWay}"
-                    Style="{StaticResource AccentButtonStyle}">
+        <Grid ColumnSpacing="{StaticResource SectionSpacing}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
+                       Text="{x:Bind ViewModel.Status, Mode=OneWay}" />
+            <Button Grid.Column="1" Command="{x:Bind ViewModel.ListenCommand}"
+                    Style="{StaticResource AccentButtonStyle}"
+                    AutomationProperties.Name="{x:Bind ViewModel.ListenLabel, Mode=OneWay}">
                 <Button.KeyboardAccelerators>
                     <KeyboardAccelerator Modifiers="Control" Key="L" />
                 </Button.KeyboardAccelerators>
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource IconSpacing}">
+                    <FontIcon Glyph="{x:Bind ViewModel.ListenGlyph, Mode=OneWay}"
+                              FontSize="{StaticResource ListenGlyphSize}" />
+                    <TextBlock Text="{x:Bind ViewModel.ListenLabel, Mode=OneWay}" />
+                </StackPanel>
             </Button>
-            <ProgressRing IsActive="{x:Bind ViewModel.IsBusy, Mode=OneWay}" Width="20" Height="20" />
-            <TextBlock VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"
-                       Text="{x:Bind ViewModel.Status, Mode=OneWay}" />
-        </StackPanel>
+        </Grid>
 
         <InfoBar Grid.Row="1" Severity="Error" IsClosable="False"
                  IsOpen="{x:Bind ViewModel.HasError, Mode=OneWay}"
@@ -34,47 +41,52 @@
                  IsOpen="{x:Bind ViewModel.HasNotice, Mode=TwoWay}"
                  Message="{x:Bind ViewModel.Notice, Mode=OneWay}" />
 
-        <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="{StaticResource SectionSpacing}">
-            <Button x:Uid="ActionYouTube" Command="{x:Bind ViewModel.OpenOnYouTubeCommand}">
-                <Button.KeyboardAccelerators>
-                    <KeyboardAccelerator Modifiers="Control" Key="Y" />
-                </Button.KeyboardAccelerators>
-            </Button>
-            <Button x:Uid="ActionCopy" Command="{x:Bind ViewModel.CopyCommand}">
-                <Button.KeyboardAccelerators>
-                    <KeyboardAccelerator Modifiers="Control" Key="C" />
-                </Button.KeyboardAccelerators>
-            </Button>
-            <Button x:Uid="ActionDelete" Command="{x:Bind ViewModel.DeleteCommand}">
-                <Button.KeyboardAccelerators>
-                    <KeyboardAccelerator Key="Delete" />
-                </Button.KeyboardAccelerators>
-            </Button>
-        </StackPanel>
-
-        <TextBlock Grid.Row="4" x:Uid="LibraryEmpty" Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay}"
+        <TextBlock Grid.Row="3" x:Uid="LibraryEmpty" Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay}"
                    HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" />
 
-        <GridView Grid.Row="4" x:Uid="Library" SelectionMode="Single" ItemsSource="{x:Bind ViewModel.Songs}"
-                  SelectedItem="{x:Bind ViewModel.SelectedSong, Mode=TwoWay}">
-            <GridView.ItemTemplate>
+        <ListView Grid.Row="3" x:Uid="Library" SelectionMode="Single" ItemsSource="{x:Bind ViewModel.Songs}"
+                  SelectedItem="{x:Bind ViewModel.SelectedSong, Mode=TwoWay}"
+                  KeyboardAcceleratorPlacementMode="Hidden">
+            <ListView.KeyboardAccelerators>
+                <KeyboardAccelerator Modifiers="Control" Key="Y" Invoked="OnOpenShortcut" />
+                <KeyboardAccelerator Modifiers="Control" Key="C" Invoked="OnCopyShortcut" />
+                <KeyboardAccelerator Key="Delete" Invoked="OnDeleteShortcut" />
+            </ListView.KeyboardAccelerators>
+            <ListView.ItemTemplate>
                 <DataTemplate x:DataType="vm:SongViewModel">
-                    <StackPanel Width="{StaticResource SongTileWidth}" Margin="{StaticResource SongTileMargin}"
-                                AutomationProperties.Name="{x:Bind Description}">
+                    <Grid ColumnSpacing="{StaticResource SectionSpacing}" Padding="{StaticResource SongRowPadding}"
+                          AutomationProperties.Name="{x:Bind Description}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
                         <Grid Width="{StaticResource ArtworkSize}" Height="{StaticResource ArtworkSize}"
+                              VerticalAlignment="Top"
                               Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
                             <!-- Shows through when there is no cover. -->
                             <FontIcon Glyph="&#xEC4F;" FontSize="{StaticResource PlaceholderGlyphSize}" />
                             <Image Stretch="UniformToFill" Source="{x:Bind Artwork}" />
                         </Grid>
-                        <TextBlock Text="{x:Bind Title}" Style="{StaticResource BodyStrongTextBlockStyle}"
-                                   TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
-                        <TextBlock Text="{x:Bind Artist}" Style="{StaticResource SecondaryTextStyle}" />
-                        <TextBlock Text="{x:Bind Album}" Style="{StaticResource SecondaryTextStyle}" />
-                        <TextBlock Text="{x:Bind Date}" Style="{StaticResource SecondaryTextStyle}" />
-                    </StackPanel>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="{x:Bind Title}" TextWrapping="Wrap"
+                                       Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <TextBlock Text="{x:Bind Subtitle}" Style="{StaticResource SecondaryTextStyle}" />
+                            <TextBlock Text="{x:Bind Date}" Style="{StaticResource SecondaryTextStyle}" />
+                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource SectionSpacing}">
+                                <HyperlinkButton x:Uid="ActionYouTube" Padding="{StaticResource LinkPadding}"
+                                                 Command="{x:Bind Owner.OpenOnYouTubeCommand}"
+                                                 CommandParameter="{x:Bind}" />
+                                <HyperlinkButton x:Uid="ActionCopy" Padding="{StaticResource LinkPadding}"
+                                                 Command="{x:Bind Owner.CopyCommand}"
+                                                 CommandParameter="{x:Bind}" />
+                                <HyperlinkButton x:Uid="ActionDelete" Padding="{StaticResource LinkPadding}"
+                                                 Command="{x:Bind Owner.DeleteCommand}"
+                                                 CommandParameter="{x:Bind}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
                 </DataTemplate>
-            </GridView.ItemTemplate>
-        </GridView>
+            </ListView.ItemTemplate>
+        </ListView>
     </Grid>
 </Page>

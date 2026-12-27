@@ -9,6 +9,7 @@
 | Window size | Fixed at 460 x 738 (close to the golden ratio); no resizing or maximizing. |
 | Song card | One line each for title and details, so the title sits just under the top of the artwork and the links end on its bottom edge. No selection bar. |
 | "Open on YouTube" without a `youtube_id`? | Says which song was recognized and that it has no YouTube page. |
+| Release files | One self-extracting `SongTile.exe`, with only the en-US resources. |
 | Product name | SongTile, kept from the first version. |
 | API key, Android package, certificate | Entered by the user in Settings, not kept in source. |
 | Searching overlay | The implementation from the first version (`claude/searching-overlay`), not the plan's overlay section. |

@@ -8,8 +8,6 @@
     <PackageReference Include="NAudio.Wasapi" />
     <PackageReference Include="Serilog" />
     <PackageReference Include="sqlite-net-pcl" />
-    <PackageReference Include="SQLitePCLRaw.bundle_green" />
-    <PackageReference Include="System.IO.Pipelines" />
   </ItemGroup>
 
   <ItemGroup>

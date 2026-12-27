@@ -4,6 +4,8 @@
 
     <Thickness x:Key="PagePadding">16,12,16,24</Thickness>
     <x:Double x:Key="SectionSpacing">12</x:Double>
+    <!-- Lines the page heading up with the page's content (replaces NavigationView's wider default). -->
+    <Thickness x:Key="NavigationViewHeaderMargin">16,16,16,0</Thickness>
     <x:Double x:Key="IconSpacing">8</x:Double>
     <x:Double x:Key="ListenGlyphSize">16</x:Double>
     <Thickness x:Key="SongRowPadding">0,8</Thickness>

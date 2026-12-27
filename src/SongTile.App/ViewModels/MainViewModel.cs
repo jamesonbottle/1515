@@ -76,10 +76,10 @@ public sealed partial class MainViewModel : ObservableObject
     public async Task LoadAsync(CancellationToken cancellationToken)
     {
         var songs = await _store.GetSongsAsync(cancellationToken);
-        var selected = SelectedSong?.Id;
-        Songs.Clear();
-        foreach (var song in songs) Songs.Add(new SongViewModel(song, this));
-        SelectedSong = Songs.FirstOrDefault(s => s.Id == selected);
+        var selected = SelectedSong;
+        Sync(songs);
+        // Moving or removing the selected row clears the list's selection.
+        SelectedSong = selected is not null && Songs.Contains(selected) ? selected : null;
         OnPropertyChanged(nameof(IsEmpty));
     }
 
@@ -125,6 +125,36 @@ public sealed partial class MainViewModel : ObservableObject
         catch (Exception ex)
         {
             Log.Error(ex, "Couldn't reload the library");
+        }
+    }
+
+    // Changes only the rows that differ. Rebuilding the list makes it flash and reload every cover.
+    private void Sync(IReadOnlyList<Song> songs)
+    {
+        var kept = songs.Select(s => s.Id).ToHashSet();
+        for (var i = Songs.Count - 1; i >= 0; i--)
+            if (!kept.Contains(Songs[i].Id)) Songs.RemoveAt(i);
+
+        for (var i = 0; i < songs.Count; i++)
+        {
+            var song = songs[i];
+            var at = i;
+            while (at < Songs.Count && Songs[at].Id != song.Id) at++;
+
+            if (at == Songs.Count)
+            {
+                Songs.Insert(i, new SongViewModel(song, this));
+                continue;
+            }
+
+            var row = Songs[at];
+            if (at != i)
+            {
+                Songs.RemoveAt(at);
+                Songs.Insert(i, row);
+            }
+
+            row.Update(song);
         }
     }
 

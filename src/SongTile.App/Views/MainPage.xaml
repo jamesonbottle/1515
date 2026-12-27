@@ -60,10 +60,16 @@
                 <KeyboardAccelerator Modifiers="Control" Key="C" Invoked="OnCopyShortcut" />
                 <KeyboardAccelerator Key="Delete" Invoked="OnDeleteShortcut" />
             </ListView.KeyboardAccelerators>
+            <ListView.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <!-- At the top of the list, a new match pushes the rows down and stays in view. -->
+                    <ItemsStackPanel ItemsUpdatingScrollMode="KeepScrollOffset" />
+                </ItemsPanelTemplate>
+            </ListView.ItemsPanel>
             <ListView.ItemTemplate>
                 <DataTemplate x:DataType="vm:SongViewModel">
                     <Grid ColumnSpacing="{StaticResource SectionSpacing}" Padding="{StaticResource SongCardPadding}"
-                          AutomationProperties.Name="{x:Bind Description}">
+                          AutomationProperties.Name="{x:Bind Description, Mode=OneWay}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
@@ -73,7 +79,7 @@
                               Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
                             <!-- Shows through when there is no cover. -->
                             <FontIcon Glyph="&#xEC4F;" FontSize="{StaticResource PlaceholderGlyphSize}" />
-                            <Image Stretch="UniformToFill" Source="{x:Bind Artwork}" />
+                            <Image Stretch="UniformToFill" Source="{x:Bind Artwork, Mode=OneWay}" />
                         </Grid>
                         <!-- As tall as the artwork: the title stays on its top edge and the links on its bottom. -->
                         <Grid Grid.Column="1" Height="{StaticResource ArtworkSize}" VerticalAlignment="Center">
@@ -84,15 +90,18 @@
                                 <RowDefinition Height="*" />
                                 <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
-                            <TextBlock Text="{x:Bind Title}" ToolTipService.ToolTip="{x:Bind Title}"
+                            <TextBlock Text="{x:Bind Title, Mode=OneWay}"
+                                       ToolTipService.ToolTip="{x:Bind Title, Mode=OneWay}"
                                        TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
                                        TextLineBounds="TrimToCapHeight"
                                        FontSize="{StaticResource SongTitleFontSize}"
                                        Margin="{StaticResource SongTitleMargin}"
                                        Style="{StaticResource BodyStrongTextBlockStyle}" />
-                            <TextBlock Grid.Row="1" Text="{x:Bind Subtitle}" Margin="{StaticResource SubtitleMargin}"
+                            <TextBlock Grid.Row="1" Text="{x:Bind Subtitle, Mode=OneWay}"
+                                       Margin="{StaticResource SubtitleMargin}"
                                        Style="{StaticResource SongDetailStyle}" />
-                            <TextBlock Grid.Row="2" Text="{x:Bind Date}" Style="{StaticResource SongDetailStyle}" />
+                            <TextBlock Grid.Row="2" Text="{x:Bind Date, Mode=OneWay}"
+                                       Style="{StaticResource SongDetailStyle}" />
                             <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="{StaticResource LinkSpacing}"
                                         Margin="{StaticResource LinkRowMargin}">
                                 <HyperlinkButton x:Uid="ActionYouTube" Padding="{StaticResource LinkPadding}"

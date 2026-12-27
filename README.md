@@ -10,7 +10,7 @@ singing and humming.
 ## Get it
 
 Download `SongTile-win-x64` from the latest successful run on the **Actions** tab, unzip it and
-start `SongTile.exe`. It needs Windows 10 1809 or later and nothing else installed.
+start `SongTile.exe`. It needs Windows 10 1809 or later; you don't need to install .NET.
 
 ## First run
 

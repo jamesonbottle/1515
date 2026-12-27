@@ -15,16 +15,17 @@
             </Storyboard>
         </Grid.Resources>
 
-        <!-- The label hugs the window's top-right corner; the rest of the window is see-through. -->
-        <Border HorizontalAlignment="Right" VerticalAlignment="Top" CornerRadius="8" Padding="12,8">
+        <!-- A plain square-cornered box in the window's top-right corner; the rest is see-through. -->
+        <Border HorizontalAlignment="Right" VerticalAlignment="Top" MinWidth="136" Padding="12,8">
             <!-- Opacity is on the brush, so only the background fades and the text stays solid. -->
             <Border.Background>
                 <SolidColorBrush x:Name="Tint" Color="#202020" />
             </Border.Background>
-            <StackPanel Orientation="Horizontal" Spacing="8">
-                <Ellipse x:Name="Dot" Width="8" Height="8" Fill="#FF453A" VerticalAlignment="Center" />
+            <!-- The dot is its own text, so it can blink without moving the word. -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
                 <!-- BodyTextBlockStyle uses WinUI's default font: Segoe UI Variable on Windows 11. -->
-                <TextBlock Text="Searching" Foreground="White" Style="{StaticResource BodyTextBlockStyle}" />
+                <TextBlock Text="Searching" Foreground="#D0D0D0" Style="{StaticResource BodyTextBlockStyle}" />
+                <TextBlock x:Name="Dot" Text="." Foreground="#D0D0D0" Style="{StaticResource BodyTextBlockStyle}" />
             </StackPanel>
         </Border>
     </Grid>

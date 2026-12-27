@@ -1,129 +1,81 @@
-using System.Runtime.InteropServices;
+using System.Drawing;
+using Windows.Win32;
+using Windows.Win32.Foundation;
+using Windows.Win32.Graphics.Dwm;
+using Windows.Win32.Graphics.Gdi;
+using Windows.Win32.UI.HiDpi;
+using Windows.Win32.UI.Shell;
+using Windows.Win32.UI.WindowsAndMessaging;
 
 namespace SongTile.Interop;
 
 /// <summary>The Win32 calls behind the overlay; WinUI has no API for these yet.</summary>
 internal static class NativeWindow
 {
-    private const int GwlStyle = -16;
-    private const int GwlExStyle = -20;
-    private const nint WsPopup = unchecked((int)0x80000000);
-    private const nint WsExTransparent = 0x20;        // clicks pass through (with WS_EX_LAYERED)
-    private const nint WsExToolWindow = 0x80;
-    private const nint WsExLayered = 0x80000;
-    private const nint WsExNoActivate = 0x08000000;
-    private const uint WmEraseBackground = 0x14;
-    private const uint LwaAlpha = 0x2;
-    private const uint SwpFrameChangedOnly = 0x37;    // no size, move, z-order or activation
-    private const int BlackBrush = 4;
+    private const byte Opaque = byte.MaxValue;
+    private const nuint SubclassId = 1;
+    private const double DefaultDpi = 96.0;
 
     // Held in a field so the delegate outlives the windows that call it.
-    private static readonly SubclassProc EraseToTransparent = HandleMessage;
+    private static readonly SUBCLASSPROC EraseToTransparent = HandleMessage;
 
     /// <summary>Strips the frame and makes the window see-through and click-through.</summary>
-    public static void MakeOverlay(nint window)
+    public static unsafe void MakeOverlay(nint handle)
     {
-        SetWindowLongPtr(window, GwlStyle, WsPopup);
-        SetWindowLongPtr(window, GwlExStyle,
-            GetWindowLongPtr(window, GwlExStyle) | WsExLayered | WsExTransparent | WsExToolWindow | WsExNoActivate);
-        SetLayeredWindowAttributes(window, 0, 255, LwaAlpha);
-        SetWindowPos(window, 0, 0, 0, 0, 0, SwpFrameChangedOnly);
+        var window = (HWND)handle;
+        _ = PInvoke.SetWindowLongPtr(window, WINDOW_LONG_PTR_INDEX.GWL_STYLE,
+            unchecked((nint)(int)WINDOW_STYLE.WS_POPUP));
+
+        var extended = WINDOW_EX_STYLE.WS_EX_LAYERED | WINDOW_EX_STYLE.WS_EX_TRANSPARENT
+            | WINDOW_EX_STYLE.WS_EX_TOOLWINDOW | WINDOW_EX_STYLE.WS_EX_NOACTIVATE;
+        var current = PInvoke.GetWindowLongPtr(window, WINDOW_LONG_PTR_INDEX.GWL_EXSTYLE);
+        _ = PInvoke.SetWindowLongPtr(window, WINDOW_LONG_PTR_INDEX.GWL_EXSTYLE, current | (nint)(uint)extended);
+        _ = PInvoke.SetLayeredWindowAttributes(
+            window, new COLORREF(0), Opaque, LAYERED_WINDOW_ATTRIBUTES_FLAGS.LWA_ALPHA);
+        _ = PInvoke.SetWindowPos(window, HWND.Null, 0, 0, 0, 0,
+            SET_WINDOW_POS_FLAGS.SWP_FRAMECHANGED | SET_WINDOW_POS_FLAGS.SWP_NOSIZE
+            | SET_WINDOW_POS_FLAGS.SWP_NOMOVE | SET_WINDOW_POS_FLAGS.SWP_NOZORDER
+            | SET_WINDOW_POS_FLAGS.SWP_NOACTIVATE);
 
         // Blur-behind over an empty region makes DWM honour the window's per-pixel alpha.
-        var region = CreateRectRgn(-2, -2, -1, -1);
-        var blur = new BlurBehind { Flags = 0x1 | 0x2, Enable = 1, Region = region };
-        DwmEnableBlurBehindWindow(window, ref blur);
-        DeleteObject(region);
-        SetWindowSubclass(window, EraseToTransparent, 1, 0);
+        var region = PInvoke.CreateRectRgn(-2, -2, -1, -1);
+        var blur = new DWM_BLURBEHIND
+        {
+            dwFlags = PInvoke.DWM_BB_ENABLE | PInvoke.DWM_BB_BLURREGION,
+            fEnable = true,
+            hRgnBlur = region,
+        };
+        _ = PInvoke.DwmEnableBlurBehindWindow(window, in blur);
+        _ = PInvoke.DeleteObject(region);
+        _ = PInvoke.SetWindowSubclass(window, EraseToTransparent, SubclassId, 0);
 
         // Windows 11 would otherwise outline the window; older versions ignore these.
-        var noBorder = unchecked((int)0xFFFFFFFE);
-        DwmSetWindowAttribute(window, 34, ref noBorder, sizeof(int));
-        var squareCorners = 1;
-        DwmSetWindowAttribute(window, 33, ref squareCorners, sizeof(int));
+        var noBorder = PInvoke.DWMWA_COLOR_NONE;
+        _ = PInvoke.DwmSetWindowAttribute(
+            window, DWMWINDOWATTRIBUTE.DWMWA_BORDER_COLOR, &noBorder, sizeof(uint));
+        var corners = DWM_WINDOW_CORNER_PREFERENCE.DWMWCP_DONOTROUND;
+        _ = PInvoke.DwmSetWindowAttribute(
+            window, DWMWINDOWATTRIBUTE.DWMWA_WINDOW_CORNER_PREFERENCE, &corners,
+            sizeof(DWM_WINDOW_CORNER_PREFERENCE));
     }
 
     /// <summary>1.0 at 96 DPI, 1.5 at 150 % scaling, and so on.</summary>
     public static double PrimaryScreenScale()
     {
-        var primary = MonitorFromPoint(default, 1);
-        return GetDpiForMonitor(primary, 0, out var dpi, out _) == 0 ? dpi / 96.0 : 1.0;
+        var primary = PInvoke.MonitorFromPoint(default(Point), MONITOR_FROM_FLAGS.MONITOR_DEFAULTTOPRIMARY);
+        return PInvoke.GetDpiForMonitor(primary, MONITOR_DPI_TYPE.MDT_EFFECTIVE_DPI, out var dpi, out _).Succeeded
+            ? dpi / DefaultDpi
+            : 1.0;
     }
 
     // Under blur-behind, black is transparent.
-    private static nint HandleMessage(nint window, uint message, nint wParam, nint lParam, nuint id, nint data)
+    private static unsafe LRESULT HandleMessage(
+        HWND window, uint message, WPARAM wParam, LPARAM lParam, nuint id, nuint data)
     {
-        if (message != WmEraseBackground) return DefSubclassProc(window, message, wParam, lParam);
-        GetClientRect(window, out var area);
-        FillRect(wParam, ref area, GetStockObject(BlackBrush));
-        return 1;
+        if (message != PInvoke.WM_ERASEBKGND) return PInvoke.DefSubclassProc(window, message, wParam, lParam);
+        _ = PInvoke.GetClientRect(window, out var area);
+        var black = PInvoke.GetStockObject(GET_STOCK_OBJECT_FLAGS.BLACK_BRUSH);
+        _ = PInvoke.FillRect(new HDC((nint)wParam.Value), in area, new HBRUSH((nint)black.Value));
+        return new LRESULT(1);
     }
-
-    private delegate nint SubclassProc(nint window, uint message, nint wParam, nint lParam, nuint id, nint data);
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct BlurBehind
-    {
-        public uint Flags;
-        public int Enable;
-        public nint Region;
-        public int TransitionOnMaximized;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct Rect
-    {
-        public int Left, Top, Right, Bottom;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct Point
-    {
-        public int X, Y;
-    }
-
-    [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
-    private static extern nint GetWindowLongPtr(nint window, int index);
-
-    [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")]
-    private static extern nint SetWindowLongPtr(nint window, int index, nint value);
-
-    [DllImport("user32.dll")]
-    private static extern int SetLayeredWindowAttributes(nint window, uint colorKey, byte alpha, uint flags);
-
-    [DllImport("user32.dll")]
-    private static extern int SetWindowPos(nint window, nint after, int x, int y, int width, int height, uint flags);
-
-    [DllImport("user32.dll")]
-    private static extern int GetClientRect(nint window, out Rect area);
-
-    [DllImport("user32.dll")]
-    private static extern int FillRect(nint deviceContext, ref Rect area, nint brush);
-
-    [DllImport("user32.dll")]
-    private static extern nint MonitorFromPoint(Point point, uint flags);
-
-    [DllImport("shcore.dll")]
-    private static extern int GetDpiForMonitor(nint monitor, int type, out uint dpiX, out uint dpiY);
-
-    [DllImport("gdi32.dll")]
-    private static extern nint CreateRectRgn(int left, int top, int right, int bottom);
-
-    [DllImport("gdi32.dll")]
-    private static extern int DeleteObject(nint handle);
-
-    [DllImport("gdi32.dll")]
-    private static extern nint GetStockObject(int index);
-
-    [DllImport("dwmapi.dll")]
-    private static extern int DwmEnableBlurBehindWindow(nint window, ref BlurBehind blur);
-
-    [DllImport("dwmapi.dll")]
-    private static extern int DwmSetWindowAttribute(nint window, int attribute, ref int value, int size);
-
-    [DllImport("comctl32.dll")]
-    private static extern int SetWindowSubclass(nint window, SubclassProc procedure, nuint id, nint data);
-
-    [DllImport("comctl32.dll")]
-    private static extern nint DefSubclassProc(nint window, uint message, nint wParam, nint lParam);
 }

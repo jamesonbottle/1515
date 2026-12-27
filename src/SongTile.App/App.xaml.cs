@@ -20,10 +20,8 @@ namespace SongTile;
 [SuppressMessage("Design", "CA1001", Justification = "The host is disposed in QuitAsync.")]
 public partial class App : Application
 {
-    // A portable app: everything it writes sits next to the exe. Not AppContext.BaseDirectory, which for a
-    // single-file exe is the temp folder it unpacks into.
-    private static readonly string DataFolder =
-        Path.Combine(Path.GetDirectoryName(Environment.ProcessPath)!, "data");
+    // A portable app: everything it writes sits next to the exe.
+    private static readonly string DataFolder = Path.Combine(AppContext.BaseDirectory, "data");
 
     private const string DatabaseFile = "songtile.db";
     private const string ArtworkFolder = "art";

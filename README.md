@@ -12,9 +12,8 @@ saved or logged. The microphone is not used.
 ## Get it
 
 Take the ZIP for your PC from **Releases**, unzip it anywhere you can write to, and start
-`SongTile.exe`. It needs Windows 10 1809 or later; nothing else has to be installed. The first start
-of each version is slower, as the exe unpacks itself under `%TEMP%\.net\SongTile`. To update,
-replace the exe and keep the `data` folder. The build is unsigned, so SmartScreen or Smart App
+`SongTile.exe`. It needs Windows 10 1809 or later; nothing else has to be installed. To update,
+replace the files and keep the `data` folder. The build is unsigned, so SmartScreen or Smart App
 Control may warn about it or block it.
 
 ## First run

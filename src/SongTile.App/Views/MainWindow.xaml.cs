@@ -1,3 +1,4 @@
+using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml.Controls;
 using SongTile.Services;
 using Windows.Win32;
@@ -15,6 +16,7 @@ public sealed partial class MainWindow : WindowEx
         AppTitleBar.Title = Title;
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
+        AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
         Navigation.SelectedItem = HomeItem;
     }
 

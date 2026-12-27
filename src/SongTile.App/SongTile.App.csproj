@@ -43,4 +43,12 @@
                              Condition="'%(Extension)' == '.mui' And !$([System.String]::Copy('%(RelativePath)').StartsWith('en-us', System.StringComparison.OrdinalIgnoreCase))" />
     </ItemGroup>
   </Target>
+
+  <!-- The MSIX collects its files separately, so it needs the same filter. -->
+  <Target Name="KeepOnlyEnglishInPackage" AfterTargets="_ComputeAppxPackagePayload">
+    <ItemGroup>
+      <AppxPackagePayload Remove="@(AppxPackagePayload)"
+                          Condition="'%(Extension)' == '.mui' And !$([System.String]::Copy('%(TargetPath)').StartsWith('en-us', System.StringComparison.OrdinalIgnoreCase))" />
+    </ItemGroup>
+  </Target>
 </Project>

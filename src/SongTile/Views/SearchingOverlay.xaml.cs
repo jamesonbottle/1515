@@ -25,6 +25,7 @@ public sealed partial class SearchingOverlay : Window
 
         var presenter = OverlappedPresenter.CreateForContextMenu();
         presenter.IsAlwaysOnTop = true;
+        presenter.SetBorderAndTitleBar(false, false);   // a context menu has an outline by default
         AppWindow.SetPresenter(presenter);
         AppWindow.IsShownInSwitchers = false;
 

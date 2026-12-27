@@ -4,19 +4,8 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <ScrollViewer>
-        <StackPanel Spacing="12" Padding="24,0,24,24">
-            <TextBlock Text="Listening" Style="{StaticResource BodyStrongTextBlockStyle}" />
-
-            <ToggleSwitch Header="Audio source" OffContent="Microphone" OnContent="This PC's audio"
-                          IsOn="{x:Bind ViewModel.UsePcAudio, Mode=TwoWay}" />
-
-            <TextBlock Text="Searching overlay" Margin="0,12,0,0"
-                       Style="{StaticResource BodyStrongTextBlockStyle}" />
-
-            <Slider Header="Background opacity (%)" Minimum="20" Maximum="100" StepFrequency="5"
-                    Value="{x:Bind ViewModel.OverlayOpacityPercent, Mode=TwoWay}" />
-
-            <TextBlock Text="Google song search" Margin="0,12,0,0"
+        <StackPanel Spacing="12" Padding="16,12,16,24">
+            <TextBlock Text="Google song search"
                        Style="{StaticResource BodyStrongTextBlockStyle}" />
 
             <TextBlock TextWrapping="Wrap">
@@ -44,8 +33,6 @@
                          Text="{x:Bind ViewModel.Country, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
             </Grid>
 
-            <Button Content="Save" Click="OnSaveClick" Style="{StaticResource AccentButtonStyle}" />
-
             <InfoBar Severity="Error" IsClosable="False"
                      IsOpen="{x:Bind ViewModel.HasError, Mode=OneWay}"
                      Message="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}" />
@@ -53,8 +40,21 @@
             <InfoBar Severity="Success" IsClosable="False" Message="Saved"
                      IsOpen="{x:Bind ViewModel.IsSaved, Mode=OneWay}" />
 
+            <Button Content="Save" Click="OnSaveClick" Style="{StaticResource AccentButtonStyle}" />
+
             <HyperlinkButton Content="Protocol notes" Padding="0"
                              NavigateUri="https://github.com/autowert66/gle-soundsearch/blob/main/PROTOCOL.md" />
+
+            <TextBlock Text="Listening" Margin="0,12,0,0" Style="{StaticResource BodyStrongTextBlockStyle}" />
+
+            <ToggleSwitch Header="Audio source" OffContent="Microphone" OnContent="This PC's audio"
+                          IsOn="{x:Bind ViewModel.UsePcAudio, Mode=TwoWay}" />
+
+            <TextBlock Text="Searching overlay" Margin="0,12,0,0"
+                       Style="{StaticResource BodyStrongTextBlockStyle}" />
+
+            <Slider Header="Background opacity (%)" Minimum="20" Maximum="100" StepFrequency="5"
+                    Value="{x:Bind ViewModel.OverlayOpacityPercent, Mode=TwoWay}" />
         </StackPanel>
     </ScrollViewer>
 </Page>

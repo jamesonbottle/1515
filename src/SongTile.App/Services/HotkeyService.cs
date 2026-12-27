@@ -14,9 +14,9 @@ public interface IHotkeyService
     bool TryChange(Hotkey hotkey);
 
     /// <summary>Releases the shortcut, so that a new one can be typed.</summary>
-    void Suspend();
+    void Release();
 
-    void Resume();
+    void Restore();
 }
 
 /// <summary>The global shortcut.</summary>
@@ -43,30 +43,30 @@ public sealed class HotkeyService : IHotkeyService, IDisposable
 
     public bool TryChange(Hotkey hotkey)
     {
-        Suspend();
+        Release();
         if (Take(hotkey))
         {
             _hotkey = hotkey;
             return true;
         }
-        Resume();
+        Restore();
         return false;
     }
 
-    public void Suspend()
+    public void Release()
     {
         if (_registered) PInvoke.UnregisterHotKey(_window, Id);
         _registered = false;
     }
 
-    public void Resume()
+    public void Restore()
     {
         if (!_registered && _manager is not null) Take(_hotkey);
     }
 
     public void Dispose()
     {
-        Suspend();
+        Release();
         if (_manager is not null) _manager.WindowMessageReceived -= OnMessage;
         _manager = null;
     }

@@ -100,7 +100,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         if (!IsRecording) return;
         IsRecording = false;
         HotkeyError = "";
-        _hotkeys.Resume();
+        _hotkeys.Restore();
     }
 
     /// <summary>Takes a typed combination; stays recording if it isn't allowed.</summary>
@@ -118,7 +118,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     [RelayCommand]
     private void RecordHotkey()
     {
-        _hotkeys.Suspend();
+        _hotkeys.Release();
         HotkeyError = "";
         IsRecording = true;
     }

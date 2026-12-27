@@ -53,6 +53,14 @@ jobs:
           }
           Stop-Process -Id $app.Id
 
+          # The release is a single exe, and the text it unpacks is English only.
+          $published = @(Get-ChildItem publish/x64 -Recurse -File)
+          Write-Host "::notice::Published $($published.Count) file(s): $($published.Name -join ', ')"
+          $languages = @((Get-ChildItem "$env:TEMP/.net/SongTile" -Recurse -Filter *.mui).Directory.Name | Sort-Object -Unique)
+          Write-Host "::notice::Unpacked languages: $($languages -join ', ')"
+          if ($published.Count -ne 1) { throw "There are files beside the exe" }
+          if (($languages -join ',') -ne 'en-us') { throw "Expected only en-us text" }
+
       - uses: actions/upload-artifact@v7
         with:
           name: SongTile-win-x64

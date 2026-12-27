@@ -75,7 +75,7 @@ internal static class NativeWindow
         if (message != PInvoke.WM_ERASEBKGND) return PInvoke.DefSubclassProc(window, message, wParam, lParam);
         _ = PInvoke.GetClientRect(window, out var area);
         var black = PInvoke.GetStockObject(GET_STOCK_OBJECT_FLAGS.BLACK_BRUSH);
-        _ = PInvoke.FillRect(new HDC((nint)wParam.Value), in area, new HBRUSH((nint)black.Value));
+        _ = PInvoke.FillRect(new HDC((nint)wParam.Value), &area, new HBRUSH((nint)black.Value));
         return new LRESULT(1);
     }
 }

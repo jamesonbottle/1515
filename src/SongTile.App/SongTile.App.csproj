@@ -28,6 +28,10 @@
     <PackageReference Include="WinUIEx" />
   </ItemGroup>
 
+  <ItemGroup Condition="'$(WindowsPackageType)' == 'MSIX'">
+    <Content Include="Assets\*.png" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\SongTile.Core\SongTile.Core.csproj" />
   </ItemGroup>

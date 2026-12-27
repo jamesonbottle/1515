@@ -64,6 +64,45 @@ jobs:
           name: SongTile-win-x64
           path: SongTile-win-x64.zip
 
+      - name: Build the MSIX
+        shell: pwsh
+        run: |
+          dotnet publish src/SongTile.App -c Release -r win-x64 --self-contained -p:Platform=x64 -p:WindowsPackageType=MSIX -p:GenerateAppxPackageOnBuild=true -p:AppxPackageSigningEnabled=false -p:AppxBundle=Never "-p:AppxPackageDir=$PWD/msix/"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item (Get-ChildItem msix -Recurse -Filter SongTile*.msix | Select-Object -First 1) SongTile-win-x64.msix
+
+      - name: Install the MSIX and check that the app starts
+        shell: pwsh
+        run: |
+          try {
+            Add-Type -AssemblyName System.IO.Compression.FileSystem
+            $names = [IO.Compression.ZipFile]::OpenRead("$PWD/SongTile-win-x64.msix").Entries.FullName
+            $languages = @($names | Where-Object { $_ -like '*.mui' } | ForEach-Object { ($_ -split '/')[0] } | Sort-Object -Unique)
+            Write-Host "::notice::MSIX holds $($names.Count) files, languages: $($languages -join ', ')"
+            if (($languages -join ',') -ne 'en-us') { throw "Expected only en-us text in the MSIX" }
+
+            Add-AppxPackage -Path SongTile-win-x64.msix -AllowUnsigned
+            $family = (Get-AppxPackage -Name SongTile).PackageFamilyName
+            Start-Process "shell:AppsFolder\$family!App"
+            Start-Sleep -Seconds 20
+            $data = "$env:LOCALAPPDATA\Packages\$family\LocalState\data"
+            $log = @(Get-Content $data/logs/*.log -ErrorAction SilentlyContinue)
+            $log | ForEach-Object { Write-Host "::notice::$_" }
+            if (-not (Get-Process SongTile -ErrorAction SilentlyContinue)) { throw "The installed app isn't running" }
+            if (-not (Test-Path $data/songtile.db)) { throw "No database was created" }
+            if ($log -match '\[(ERR|FTL)\]') { throw "The log has errors" }
+            Stop-Process -Name SongTile
+            Get-AppxPackage -Name SongTile | Remove-AppxPackage
+          } catch {
+            Write-Host "::error::$_"
+            throw
+          }
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: SongTile-win-x64-msix
+          path: SongTile-win-x64.msix
+
   release:
     needs: windows
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

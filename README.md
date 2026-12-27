@@ -16,6 +16,16 @@ Take the ZIP for your PC from **Releases**, unzip it anywhere you can write to, 
 replace the files and keep the `data` folder. The build is unsigned, so SmartScreen or Smart App
 Control may warn about it or block it.
 
+### Or install the MSIX (Windows 11)
+
+The `.msix` is unsigned and meant for testing. In PowerShell **run as administrator**:
+
+```
+Add-AppxPackage -Path .\SongTile-<version>-win-x64.msix -AllowUnsigned
+```
+
+It keeps its own data, separate from the ZIP's `data` folder, and uninstalling it deletes that data.
+
 ## First run
 
 The app opens on its Settings page and asks for:

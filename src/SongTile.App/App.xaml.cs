@@ -20,8 +20,11 @@ namespace SongTile;
 [SuppressMessage("Design", "CA1001", Justification = "The host is disposed in QuitAsync.")]
 public partial class App : Application
 {
-    // A portable app: everything it writes sits next to the exe.
-    private static readonly string DataFolder = Path.Combine(AppContext.BaseDirectory, "data");
+    // The portable ZIP writes next to the exe. An installed package's folder is read-only, so it uses its
+    // own app data, which uninstalling removes.
+    private static readonly string DataFolder = Path.Combine(
+        PackageInfo.IsPackaged ? Windows.Storage.ApplicationData.Current.LocalFolder.Path : AppContext.BaseDirectory,
+        "data");
 
     private const string DatabaseFile = "songtile.db";
     private const string ArtworkFolder = "art";

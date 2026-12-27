@@ -10,4 +10,4 @@
 | API key, Android package, certificate | Entered by the user in Settings, not kept in source. |
 | Searching overlay | The implementation from the first version (`claude/searching-overlay`), not the plan's overlay section. |
 | Locale | Fixed to `en-US` / `US`, the only one tested upstream. |
-| Window design | The first version's: narrow Mica window, hamburger menu, status and Listen button on top, matches as list rows with links, not a grid of tiles. |
+| Window design | The first version's: narrow Mica window, Task Manager style title bar and icon rail (Home under the hamburger, Settings at the bottom), status and Listen button on top, matches as list rows with links, not a grid of tiles. |

@@ -8,13 +8,27 @@
         <MicaBackdrop />
     </winex:WindowEx.SystemBackdrop>
 
-    <NavigationView x:Name="Navigation" PaneDisplayMode="LeftMinimal" OpenPaneLength="240"
-                    IsBackButtonVisible="Collapsed"
-                    SelectionChanged="OnSelectionChanged">
-        <NavigationView.MenuItems>
-            <NavigationViewItem x:Name="HomeItem" x:Uid="NavHome" Icon="Home" />
-        </NavigationView.MenuItems>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
 
-        <Frame x:Name="PageFrame" />
-    </NavigationView>
+        <!-- The title bar is part of the window's surface, which frames the page as in Task Manager. -->
+        <TitleBar x:Name="AppTitleBar">
+            <TitleBar.IconSource>
+                <FontIconSource Glyph="&#xE8D6;" />
+            </TitleBar.IconSource>
+        </TitleBar>
+
+        <NavigationView x:Name="Navigation" Grid.Row="1" PaneDisplayMode="LeftCompact" IsPaneOpen="False"
+                        OpenPaneLength="240" IsBackButtonVisible="Collapsed"
+                        SelectionChanged="OnSelectionChanged">
+            <NavigationView.MenuItems>
+                <NavigationViewItem x:Name="HomeItem" x:Uid="NavHome" Icon="Home" />
+            </NavigationView.MenuItems>
+
+            <Frame x:Name="PageFrame" />
+        </NavigationView>
+    </Grid>
 </winex:WindowEx>

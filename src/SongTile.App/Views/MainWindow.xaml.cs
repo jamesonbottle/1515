@@ -12,6 +12,9 @@ public sealed partial class MainWindow : WindowEx
     {
         InitializeComponent();
         Title = Strings.Get("AppName");
+        AppTitleBar.Title = Title;
+        ExtendsContentIntoTitleBar = true;
+        SetTitleBar(AppTitleBar);
         Navigation.SelectedItem = HomeItem;
     }
 

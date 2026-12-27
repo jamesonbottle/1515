@@ -31,7 +31,8 @@
             <Button x:Uid="SettingsSave" Command="{x:Bind ViewModel.SaveCommand}"
                     Style="{StaticResource AccentButtonStyle}" />
 
-            <HyperlinkButton x:Uid="SettingsProtocolNotes" Padding="0"
+            <HyperlinkButton x:Uid="SettingsProtocolNotes" Padding="{StaticResource LinkPadding}"
+                             Margin="{StaticResource EdgeLinkMargin}"
                              NavigateUri="https://github.com/autowert66/gle-soundsearch/blob/main/PROTOCOL.md" />
 
             <TextBlock x:Uid="SettingsOverlayHeading" Style="{StaticResource BodyStrongTextBlockStyle}"
@@ -49,7 +50,8 @@
                         <Button x:Name="HotkeyButton" Command="{x:Bind ViewModel.RecordHotkeyCommand}"
                                 Content="{x:Bind ViewModel.HotkeyText, Mode=OneWay}"
                                 PreviewKeyDown="OnHotkeyKeyDown" LostFocus="OnHotkeyLostFocus" />
-                        <HyperlinkButton x:Uid="SettingsHotkeyReset" Command="{x:Bind ViewModel.ResetHotkeyCommand}" />
+                        <HyperlinkButton x:Uid="SettingsHotkeyReset" Padding="{StaticResource LinkPadding}"
+                                         Command="{x:Bind ViewModel.ResetHotkeyCommand}" />
                     </StackPanel>
                 </toolkit:SettingsCard>
                 <InfoBar Severity="Warning" IsClosable="False"

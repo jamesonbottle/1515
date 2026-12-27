@@ -51,6 +51,7 @@
                    FontSize="{StaticResource BodyFontSize}" />
 
         <ListView Grid.Row="3" x:Uid="Library" SelectionMode="Single" Margin="{StaticResource SongListMargin}"
+                  Padding="{StaticResource SongListPadding}"
                   ItemContainerStyle="{StaticResource SongItemStyle}" ItemsSource="{x:Bind ViewModel.Songs}"
                   SelectedItem="{x:Bind ViewModel.SelectedSong, Mode=TwoWay}"
                   KeyboardAcceleratorPlacementMode="Hidden">

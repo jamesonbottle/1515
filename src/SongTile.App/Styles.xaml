@@ -25,8 +25,10 @@
     <Thickness x:Key="SectionHeadingMargin">0,12,0,0</Thickness>
     <!-- The highlight is drawn 4,2 inside the item, so this shows as 12 on every side. -->
     <Thickness x:Key="SongCardPadding">16,14</Thickness>
-    <!-- ListView insets each highlight by 4; this puts the cards level with the heading and button. -->
-    <Thickness x:Key="SongListMargin">-4,0</Thickness>
+    <!-- ListView insets each highlight by 4; margin and padding together put the cards level with the
+         heading and button, and the scroll bar outside them, in the page's right padding. -->
+    <Thickness x:Key="SongListMargin">-4,0,-16,0</Thickness>
+    <Thickness x:Key="SongListPadding">0,0,12,0</Thickness>
     <x:Double x:Key="ArtworkSize">96</x:Double>
     <!-- How far the artwork sits inside its card's highlight; Home's heading and status line up with it. -->
     <Thickness x:Key="ArtworkInset">12,0,0,0</Thickness>
@@ -41,6 +43,8 @@
          Their hover highlight ends on the artwork's bottom edge. -->
     <Thickness x:Key="LinkRowMargin">-7,0,0,0</Thickness>
     <x:Double x:Key="LinkSpacing">0</x:Double>
+    <!-- Like the song links: the text sits on the page's left edge and only the highlight reaches past. -->
+    <Thickness x:Key="EdgeLinkMargin">-7,0,0,0</Thickness>
 
     <!-- The overlay sits over other apps, so it looks the same in the light and dark themes. -->
     <Color x:Key="OverlayBackgroundColor">#202020</Color>

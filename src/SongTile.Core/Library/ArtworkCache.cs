@@ -27,6 +27,11 @@ public sealed class ArtworkCache(HttpClient http, string folder) : IArtworkCache
         var path = Path.Combine(folder, name);
         if (ImageExtensions.Select(e => path + e).FirstOrDefault(File.Exists) is { } cached) return cached;
 
+        // Reuse another format too. An .img that is really a JPEG, PNG or GIF was saved by an older version.
+        var unknown = path + UnknownExtension;
+        if (File.Exists(unknown) && ExtensionFor(await File.ReadAllBytesAsync(unknown, cancellationToken)) == UnknownExtension)
+            return unknown;
+
         try
         {
             using var response = await http.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, cancellationToken);

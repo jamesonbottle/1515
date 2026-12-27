@@ -15,7 +15,7 @@ public static class OggOpusPipeline
     /// Takes ownership of <paramref name="pcm"/>. Encoding starts at once and ends when the capture's
     /// stop token fires, whether or not the result is read.
     /// </summary>
-    public static IAsyncEnumerable<byte[]> EncodeAsync(IPcmStream pcm)
+    public static IAsyncEnumerable<byte[]> EncodeAsync(IPcmReader pcm)
     {
         ArgumentNullException.ThrowIfNull(pcm);
 
@@ -52,7 +52,7 @@ public static class OggOpusPipeline
         }
     }
 
-    private static async Task EncodeToAsync(IPcmStream pcm, PipeWriter writer)
+    private static async Task EncodeToAsync(IPcmReader pcm, PipeWriter writer)
     {
         Exception? failure = null;
         try

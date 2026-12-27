@@ -38,7 +38,7 @@ public sealed class AudioTests
         return granules;
     }
 
-    private sealed class Tone(int seconds) : IPcmStream
+    private sealed class Tone(int seconds) : IPcmReader
     {
         private int _left = seconds * 10;
         private int _sample;

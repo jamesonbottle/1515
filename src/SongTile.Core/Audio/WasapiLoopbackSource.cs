@@ -9,11 +9,11 @@ namespace SongTile.Core.Audio;
 /// <summary>What the default output device is playing. No microphone is used.</summary>
 public sealed class WasapiLoopbackSource : IPcmSource
 {
-    public IPcmStream Open(CancellationToken stop)
+    public IPcmReader Open(CancellationToken stopToken)
     {
         try
         {
-            return new LoopbackStream(stop);
+            return new LoopbackReader(stopToken);
         }
         catch (Exception ex) when (ex is COMException or InvalidOperationException or ArgumentException or NotSupportedException)
         {
@@ -21,13 +21,13 @@ public sealed class WasapiLoopbackSource : IPcmSource
         }
     }
 
-    private sealed class LoopbackStream : IPcmStream
+    private sealed class LoopbackReader : IPcmReader
     {
         private readonly BlockingProvider _captured;
         private readonly WasapiRecorder _recorder;
         private readonly MediaFoundationResampler _resampler;
 
-        public LoopbackStream(CancellationToken stop)
+        public LoopbackReader(CancellationToken stop)
         {
             _recorder = new WasapiRecorderBuilder().WithLoopbackCapture().Build();
             try

@@ -135,9 +135,9 @@ internal sealed class FakeService : CallInvoker
 /// <summary>Silence until the stop token fires, like a loopback capture.</summary>
 internal sealed class FakePcmSource(Exception? failure = null) : IPcmSource
 {
-    public IPcmStream Open(CancellationToken stop) => failure is null ? new Stream(stop) : throw failure;
+    public IPcmReader Open(CancellationToken stopToken) => failure is null ? new Reader(stopToken) : throw failure;
 
-    private sealed class Stream(CancellationToken stop) : IPcmStream
+    private sealed class Reader(CancellationToken stop) : IPcmReader
     {
         public int Read(byte[] buffer)
         {

@@ -30,6 +30,8 @@
     <x:Double x:Key="ArtworkSize">96</x:Double>
     <!-- How far the artwork sits inside its card's highlight; Home's heading and status line up with it. -->
     <Thickness x:Key="ArtworkInset">12,0,0,0</Thickness>
+    <!-- As if the status had a link's highlight (4 padding, 1 border) starting at the Listen button's top. -->
+    <Thickness x:Key="StatusMargin">12,5,0,0</Thickness>
     <Thickness x:Key="SubtitleMargin">0</Thickness>
     <!-- The highlight alone marks the selected song. -->
     <x:Boolean x:Key="ListViewItemSelectionIndicatorVisualEnabled">False</x:Boolean>

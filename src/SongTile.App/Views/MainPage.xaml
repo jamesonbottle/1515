@@ -17,8 +17,7 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <!-- Its capitals start level with the button's top edge. -->
-            <TextBlock VerticalAlignment="Top" TextLineBounds="TrimToCapHeight" Margin="{StaticResource ArtworkInset}"
+            <TextBlock VerticalAlignment="Top" Margin="{StaticResource StatusMargin}"
                        TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
                        FontSize="{StaticResource BodyFontSize}"
                        Text="{x:Bind ViewModel.Status, Mode=OneWay}" />

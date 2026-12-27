@@ -3,17 +3,5 @@ UnregisterHotKey
 WM_HOTKEY
 AllowSetForegroundWindow
 SetForegroundWindow
-GetForegroundWindow
-MonitorFromWindow
-GetMonitorInfo
-GetDpiForMonitor
-GetWindowLongPtr
-SetWindowLongPtr
-SetWindowPos
-SetLayeredWindowAttributes
-DwmSetWindowAttribute
 LoadIcon
 IDI_APPLICATION
-WINDOW_EX_STYLE
-DWM_WINDOW_CORNER_PREFERENCE
-DWMNCRENDERINGPOLICY

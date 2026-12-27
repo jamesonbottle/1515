@@ -8,4 +8,5 @@
 | "Open on YouTube" without a `youtube_id`? | Says which song was recognized and that it has no YouTube page. |
 | Product name | SongTile, kept from the first version. |
 | API key, Android package, certificate | Entered by the user in Settings, not kept in source. |
+| Searching overlay | The implementation from the first version (`claude/searching-overlay`), not the plan's overlay section. |
 | Locale | Fixed to `en-US` / `US`, the only one tested upstream. |

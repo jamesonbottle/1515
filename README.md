@@ -32,12 +32,12 @@ present itself to Google as the Google app; that is your decision to make.
 ## Using it
 
 - **Listen** (Ctrl+L), the tray menu or **Alt+X** from anywhere starts a search; the same cancels it.
-- While it searches, a small **Searching** box sits at the top right of the active window's screen.
-  It can't show over exclusive fullscreen.
+- While it searches, a **Searching** label with a blinking dot sits at the top right of the primary
+  screen. Clicks pass through it. It can't show over exclusive fullscreen.
 - Matches are kept as a grid, newest first. Select one to open it on YouTube (Ctrl+Y), copy
   `artist - title` (Ctrl+C) or delete it (Delete).
 - Each match also raises a Windows notification.
-- Settings: close to tray (on), start hidden, start with Windows.
+- Settings: close to tray (on), start hidden, start with Windows, overlay background opacity.
 
 Everything is kept in the `data` folder next to the exe: the database, covers and logs. The values
 you enter are stored there **as plain text**, so don't share that folder.

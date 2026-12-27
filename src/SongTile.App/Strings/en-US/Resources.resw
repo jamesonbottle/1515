@@ -52,4 +52,6 @@
   <data name="SettingsStartHiddenSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Start hidden</value></data>
   <data name="SettingsAutostart.Header" xml:space="preserve"><value>Start with Windows</value></data>
   <data name="SettingsAutostartSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Start with Windows</value></data>
+  <data name="SettingsOverlayHeading.Text" xml:space="preserve"><value>Searching overlay</value></data>
+  <data name="SettingsOverlayOpacity.Header" xml:space="preserve"><value>Background opacity (%)</value></data>
 </root>

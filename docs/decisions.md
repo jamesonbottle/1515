@@ -6,7 +6,8 @@
 | What makes two matches the same song? | `track_id`. When either side has none, artist and title, ignoring case. |
 | What does Alt+X do while already listening? | Cancels the search. |
 | Custom shortcut | One combination of at most 3 keys: a letter or digit with Ctrl, Alt or Win (Shift may be added), or an F key. |
-| Window size | Fixed; no resizing or maximizing. |
+| Window size | Fixed at 540 x 760; no resizing or maximizing. |
+| Song card | One line each for title and details, so the title sits level with the top of the artwork and the links with its bottom. No selection bar. |
 | "Open on YouTube" without a `youtube_id`? | Says which song was recognized and that it has no YouTube page. |
 | Product name | SongTile, kept from the first version. |
 | API key, Android package, certificate | Entered by the user in Settings, not kept in source. |

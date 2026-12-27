@@ -68,12 +68,23 @@
                             <FontIcon Glyph="&#xEC4F;" FontSize="{StaticResource PlaceholderGlyphSize}" />
                             <Image Stretch="UniformToFill" Source="{x:Bind Artwork}" />
                         </Grid>
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                            <TextBlock Text="{x:Bind Title}" TextWrapping="Wrap"
+                        <!-- As tall as the artwork: the title stays on its top edge and the links on its bottom. -->
+                        <Grid Grid.Column="1" Height="{StaticResource ArtworkSize}" VerticalAlignment="Center">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="{x:Bind Title}" ToolTipService.ToolTip="{x:Bind Title}"
+                                       TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                                       TextLineBounds="TrimToCapHeight"
                                        Style="{StaticResource BodyStrongTextBlockStyle}" />
-                            <TextBlock Text="{x:Bind Subtitle}" Style="{StaticResource SecondaryTextStyle}" />
-                            <TextBlock Text="{x:Bind Date}" Style="{StaticResource SecondaryTextStyle}" />
-                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource LinkSpacing}"
+                            <TextBlock Grid.Row="1" Text="{x:Bind Subtitle}" Margin="{StaticResource SubtitleMargin}"
+                                       Style="{StaticResource SongDetailStyle}" />
+                            <TextBlock Grid.Row="2" Text="{x:Bind Date}" Style="{StaticResource SongDetailStyle}" />
+                            <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="{StaticResource LinkSpacing}"
                                         Margin="{StaticResource LinkRowMargin}">
                                 <HyperlinkButton x:Uid="ActionYouTube" Padding="{StaticResource LinkPadding}"
                                                  Command="{x:Bind Owner.OpenOnYouTubeCommand}"
@@ -85,7 +96,7 @@
                                                  Command="{x:Bind Owner.DeleteCommand}"
                                                  CommandParameter="{x:Bind}" />
                             </StackPanel>
-                        </StackPanel>
+                        </Grid>
                     </Grid>
                 </DataTemplate>
             </ListView.ItemTemplate>

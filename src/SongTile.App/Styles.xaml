@@ -14,11 +14,15 @@
     <Thickness x:Key="SongCardPadding">16,14</Thickness>
     <!-- ListView insets each highlight by 4; this puts the cards level with the heading and button. -->
     <Thickness x:Key="SongListMargin">-4,0</Thickness>
-    <x:Double x:Key="ArtworkSize">84</x:Double>
-    <x:Double x:Key="PlaceholderGlyphSize">32</x:Double>
+    <x:Double x:Key="ArtworkSize">96</x:Double>
+    <Thickness x:Key="SubtitleMargin">0,6,0,0</Thickness>
+    <!-- The highlight alone marks the selected song. -->
+    <x:Boolean x:Key="ListViewItemSelectionIndicatorVisualEnabled">False</x:Boolean>
+    <x:Double x:Key="PlaceholderGlyphSize">36</x:Double>
     <Thickness x:Key="LinkPadding">6,4</Thickness>
-    <!-- Pulls the first link's text level with the title, while its highlight stays roomy. -->
-    <Thickness x:Key="LinkRowMargin">-6,2,0,0</Thickness>
+    <!-- Puts the links' text on the title's left edge and the artwork's bottom edge; only the
+         highlight reaches past them. -->
+    <Thickness x:Key="LinkRowMargin">-6,0,0,-8</Thickness>
     <x:Double x:Key="LinkSpacing">0</x:Double>
 
     <!-- The overlay sits over other apps, so it looks the same in the light and dark themes. -->
@@ -36,5 +40,10 @@
     <Style x:Key="SecondaryTextStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextBlockStyle}">
         <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
         <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style x:Key="SongDetailStyle" TargetType="TextBlock" BasedOn="{StaticResource SecondaryTextStyle}">
+        <Setter Property="TextWrapping" Value="NoWrap" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
     </Style>
 </ResourceDictionary>

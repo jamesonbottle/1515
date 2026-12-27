@@ -52,7 +52,8 @@ dotnet test tests/SongTile.Core.Tests
 dotnet run --project src/SongTile.App
 ```
 
-A `v*` tag publishes x64 and ARM64 ZIPs to a GitHub Release.
+Every push to `main` that passes CI publishes x64 and ARM64 ZIPs to a GitHub Release, numbered
+`v1.0.<run>`. A `v*` tag pushed by hand releases that version.
 
 ## Credits
 

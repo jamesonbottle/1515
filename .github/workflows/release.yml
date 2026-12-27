@@ -1,8 +1,10 @@
 name: release
 
+# A v* tag releases that version. ci.yml calls this after a successful run on main.
 on:
   push:
     tags: ["v*"]
+  workflow_call:
 
 permissions:
   contents: write
@@ -18,22 +20,28 @@ jobs:
         with:
           dotnet-version: 11.0.x
 
+      - name: Choose the version
+        shell: pwsh
+        run: |
+          $tag = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME } else { "v1.0.$env:GITHUB_RUN_NUMBER" }
+          "TAG=$tag" >> $env:GITHUB_ENV
+
       - name: Test
         run: dotnet test tests/SongTile.Core.Tests -c Release
 
       - name: Publish and zip
         shell: pwsh
         run: |
-          $version = "$env:GITHUB_REF_NAME".TrimStart('v')
+          $version = "$env:TAG".TrimStart('v')
           foreach ($arch in 'x64', 'arm64') {
             dotnet publish src/SongTile.App -c Release -r "win-$arch" --self-contained -p:Version=$version -o "publish/$arch"
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             Copy-Item README.md, THIRD-PARTY-NOTICES.md "publish/$arch"
-            Compress-Archive "publish/$arch/*" "SongTile-$env:GITHUB_REF_NAME-win-$arch.zip"
+            Compress-Archive "publish/$arch/*" "SongTile-$env:TAG-win-$arch.zip"
           }
 
       - name: Create the GitHub Release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create $env:GITHUB_REF_NAME (Get-Item SongTile-*.zip).FullName --verify-tag --generate-notes
+        run: gh release create $env:TAG (Get-Item SongTile-*.zip).FullName --target $env:GITHUB_SHA --generate-notes

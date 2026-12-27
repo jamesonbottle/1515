@@ -7,7 +7,7 @@
 | What does Alt+X do while already listening? | Cancels the search. |
 | Custom shortcut | One combination of at most 3 keys: a letter or digit with Ctrl, Alt or Win (Shift may be added), or an F key. |
 | Window size | Fixed at 600 x 760; no resizing or maximizing. |
-| Song card | One line each for title and details, so the title sits level with the top of the artwork and the links with its bottom. No selection bar. |
+| Song card | One line each for title and details, so the title sits just under the top of the artwork and the links end on its bottom edge. No selection bar. |
 | "Open on YouTube" without a `youtube_id`? | Says which song was recognized and that it has no YouTube page. |
 | Product name | SongTile, kept from the first version. |
 | API key, Android package, certificate | Entered by the user in Settings, not kept in source. |

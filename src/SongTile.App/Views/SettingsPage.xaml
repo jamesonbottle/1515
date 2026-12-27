@@ -20,10 +20,12 @@
                      Text="{x:Bind ViewModel.AndroidCert, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
             <InfoBar Severity="Error" IsClosable="False"
+                     Visibility="{x:Bind ViewModel.HasError, Mode=OneWay}"
                      IsOpen="{x:Bind ViewModel.HasError, Mode=OneWay}"
                      Message="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}" />
 
             <InfoBar x:Uid="SettingsSaved" Severity="Success" IsClosable="False"
+                     Visibility="{x:Bind ViewModel.IsSaved, Mode=OneWay}"
                      IsOpen="{x:Bind ViewModel.IsSaved, Mode=OneWay}" />
 
             <Button x:Uid="SettingsSave" Command="{x:Bind ViewModel.SaveCommand}"
@@ -32,36 +34,41 @@
             <HyperlinkButton x:Uid="SettingsProtocolNotes" Padding="0"
                              NavigateUri="https://github.com/autowert66/gle-soundsearch/blob/main/PROTOCOL.md" />
 
-            <TextBlock x:Uid="SettingsOverlayHeading" Style="{StaticResource BodyStrongTextBlockStyle}" />
+            <TextBlock x:Uid="SettingsOverlayHeading" Style="{StaticResource BodyStrongTextBlockStyle}"
+                       Margin="{StaticResource SectionHeadingMargin}" />
 
             <Slider x:Uid="SettingsOverlayOpacity" Minimum="20" Maximum="100" StepFrequency="5"
                     Value="{x:Bind ViewModel.OverlayOpacityPercent, Mode=TwoWay}" />
 
-            <TextBlock x:Uid="SettingsAppHeading" Style="{StaticResource BodyStrongTextBlockStyle}" />
+            <TextBlock x:Uid="SettingsAppHeading" Style="{StaticResource BodyStrongTextBlockStyle}"
+                       Margin="{StaticResource SectionHeadingMargin}" />
 
-            <toolkit:SettingsCard x:Uid="SettingsHotkey">
-                <StackPanel Orientation="Horizontal" Spacing="{StaticResource IconSpacing}">
-                    <Button x:Name="HotkeyButton" Command="{x:Bind ViewModel.RecordHotkeyCommand}"
-                            Content="{x:Bind ViewModel.HotkeyText, Mode=OneWay}"
-                            PreviewKeyDown="OnHotkeyKeyDown" LostFocus="OnHotkeyLostFocus" />
-                    <HyperlinkButton x:Uid="SettingsHotkeyReset" Command="{x:Bind ViewModel.ResetHotkeyCommand}" />
-                </StackPanel>
-            </toolkit:SettingsCard>
-            <InfoBar Severity="Warning" IsClosable="False"
-                     IsOpen="{x:Bind ViewModel.HasHotkeyError, Mode=OneWay}"
-                     Message="{x:Bind ViewModel.HotkeyError, Mode=OneWay}" />
-            <toolkit:SettingsCard x:Uid="SettingsCloseToTray">
-                <ToggleSwitch x:Uid="SettingsCloseToTraySwitch"
-                              IsOn="{x:Bind ViewModel.CloseToTray, Mode=TwoWay}" />
-            </toolkit:SettingsCard>
-            <toolkit:SettingsCard x:Uid="SettingsStartHidden">
-                <ToggleSwitch x:Uid="SettingsStartHiddenSwitch"
-                              IsOn="{x:Bind ViewModel.StartHidden, Mode=TwoWay}" />
-            </toolkit:SettingsCard>
-            <toolkit:SettingsCard x:Uid="SettingsAutostart">
-                <ToggleSwitch x:Uid="SettingsAutostartSwitch"
-                              IsOn="{x:Bind ViewModel.Autostart, Mode=TwoWay}" />
-            </toolkit:SettingsCard>
+            <StackPanel Spacing="{StaticResource CardSpacing}">
+                <toolkit:SettingsCard x:Uid="SettingsHotkey">
+                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource IconSpacing}">
+                        <Button x:Name="HotkeyButton" Command="{x:Bind ViewModel.RecordHotkeyCommand}"
+                                Content="{x:Bind ViewModel.HotkeyText, Mode=OneWay}"
+                                PreviewKeyDown="OnHotkeyKeyDown" LostFocus="OnHotkeyLostFocus" />
+                        <HyperlinkButton x:Uid="SettingsHotkeyReset" Command="{x:Bind ViewModel.ResetHotkeyCommand}" />
+                    </StackPanel>
+                </toolkit:SettingsCard>
+                <InfoBar Severity="Warning" IsClosable="False"
+                         Visibility="{x:Bind ViewModel.HasHotkeyError, Mode=OneWay}"
+                         IsOpen="{x:Bind ViewModel.HasHotkeyError, Mode=OneWay}"
+                         Message="{x:Bind ViewModel.HotkeyError, Mode=OneWay}" />
+                <toolkit:SettingsCard x:Uid="SettingsCloseToTray">
+                    <ToggleSwitch x:Uid="SettingsCloseToTraySwitch"
+                                  IsOn="{x:Bind ViewModel.CloseToTray, Mode=TwoWay}" />
+                </toolkit:SettingsCard>
+                <toolkit:SettingsCard x:Uid="SettingsStartHidden">
+                    <ToggleSwitch x:Uid="SettingsStartHiddenSwitch"
+                                  IsOn="{x:Bind ViewModel.StartHidden, Mode=TwoWay}" />
+                </toolkit:SettingsCard>
+                <toolkit:SettingsCard x:Uid="SettingsAutostart">
+                    <ToggleSwitch x:Uid="SettingsAutostartSwitch"
+                                  IsOn="{x:Bind ViewModel.Autostart, Mode=TwoWay}" />
+                </toolkit:SettingsCard>
+            </StackPanel>
         </StackPanel>
     </ScrollViewer>
 </Page>

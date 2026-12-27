@@ -2,14 +2,25 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <Thickness x:Key="PagePadding">16,12,16,24</Thickness>
+    <!-- The heading's bottom margin spaces it from the page, so there is no top padding. -->
+    <Thickness x:Key="PagePadding">16,0,16,16</Thickness>
     <x:Double x:Key="SectionSpacing">12</x:Double>
-    <!-- Matches the tall caption buttons, as in Task Manager. -->
-    <x:Double x:Key="TitleBarHeight">48</x:Double>
+    <!-- Between the two caption button heights (32 and 48); the standard 32 buttons sit at the top. -->
+    <x:Double x:Key="TitleBarHeight">40</x:Double>
     <!-- Lines the page heading up with the page's content (replaces NavigationView's wider default). -->
-    <Thickness x:Key="NavigationViewHeaderMargin">16,16,16,0</Thickness>
+    <Thickness x:Key="NavigationViewHeaderMargin">16,16,16,20</Thickness>
     <x:Double x:Key="IconSpacing">8</x:Double>
+    <!-- Cards in one group sit close together, as in Windows Settings. -->
+    <x:Double x:Key="CardSpacing">4</x:Double>
     <x:Double x:Key="ListenGlyphSize">16</x:Double>
+    <!-- One step up from WinUI's 14 and 12. -->
+    <x:Double x:Key="BodyFontSize">15</x:Double>
+    <x:Double x:Key="SongTitleFontSize">16</x:Double>
+    <x:Double x:Key="SongDetailFontSize">13</x:Double>
+    <!-- Drops the title's capitals just below the artwork's top edge. -->
+    <Thickness x:Key="SongTitleMargin">0,4,0,0</Thickness>
+    <!-- Extra room above a settings heading, so it groups with what follows it. -->
+    <Thickness x:Key="SectionHeadingMargin">0,12,0,0</Thickness>
     <!-- The highlight is drawn 4,2 inside the item, so this shows as 12 on every side. -->
     <Thickness x:Key="SongCardPadding">16,14</Thickness>
     <!-- ListView insets each highlight by 4; this puts the cards level with the heading and button. -->
@@ -20,9 +31,9 @@
     <x:Boolean x:Key="ListViewItemSelectionIndicatorVisualEnabled">False</x:Boolean>
     <x:Double x:Key="PlaceholderGlyphSize">36</x:Double>
     <Thickness x:Key="LinkPadding">6,4</Thickness>
-    <!-- Puts the links' text on the title's left edge and the artwork's bottom edge; only the
-         highlight reaches past them. -->
-    <Thickness x:Key="LinkRowMargin">-6,0,0,-8</Thickness>
+    <!-- Cancels the links' padding and 1px border: their text starts on the title's left edge, and the
+         text line, descenders included, ends on the artwork's bottom edge. -->
+    <Thickness x:Key="LinkRowMargin">-7,0,0,-5</Thickness>
     <x:Double x:Key="LinkSpacing">0</x:Double>
 
     <!-- The overlay sits over other apps, so it looks the same in the light and dark themes. -->
@@ -43,6 +54,7 @@
     </Style>
 
     <Style x:Key="SongDetailStyle" TargetType="TextBlock" BasedOn="{StaticResource SecondaryTextStyle}">
+        <Setter Property="FontSize" Value="{StaticResource SongDetailFontSize}" />
         <Setter Property="TextWrapping" Value="NoWrap" />
         <Setter Property="TextTrimming" Value="CharacterEllipsis" />
     </Style>

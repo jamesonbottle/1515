@@ -18,6 +18,7 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
+                       FontSize="{StaticResource BodyFontSize}"
                        Text="{x:Bind ViewModel.Status, Mode=OneWay}" />
             <Button Grid.Column="1" Command="{x:Bind ViewModel.ListenCommand}"
                     Style="{StaticResource AccentButtonStyle}"
@@ -28,21 +29,25 @@
                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource IconSpacing}">
                     <FontIcon Glyph="{x:Bind ViewModel.ListenGlyph, Mode=OneWay}"
                               FontSize="{StaticResource ListenGlyphSize}" />
-                    <TextBlock Text="{x:Bind ViewModel.ListenLabel, Mode=OneWay}" />
+                    <TextBlock Text="{x:Bind ViewModel.ListenLabel, Mode=OneWay}"
+                               FontSize="{StaticResource BodyFontSize}" />
                 </StackPanel>
             </Button>
         </Grid>
 
         <InfoBar Grid.Row="1" Severity="Error" IsClosable="False"
+                 Visibility="{x:Bind ViewModel.HasError, Mode=OneWay}"
                  IsOpen="{x:Bind ViewModel.HasError, Mode=OneWay}"
                  Message="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}" />
 
         <InfoBar Grid.Row="2" Severity="Informational"
+                 Visibility="{x:Bind ViewModel.HasNotice, Mode=OneWay}"
                  IsOpen="{x:Bind ViewModel.HasNotice, Mode=TwoWay}"
                  Message="{x:Bind ViewModel.Notice, Mode=OneWay}" />
 
         <TextBlock Grid.Row="3" x:Uid="LibraryEmpty" Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay}"
-                   HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" />
+                   HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap"
+                   FontSize="{StaticResource BodyFontSize}" />
 
         <ListView Grid.Row="3" x:Uid="Library" SelectionMode="Single" Margin="{StaticResource SongListMargin}"
                   ItemContainerStyle="{StaticResource SongItemStyle}" ItemsSource="{x:Bind ViewModel.Songs}"
@@ -80,6 +85,8 @@
                             <TextBlock Text="{x:Bind Title}" ToolTipService.ToolTip="{x:Bind Title}"
                                        TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
                                        TextLineBounds="TrimToCapHeight"
+                                       FontSize="{StaticResource SongTitleFontSize}"
+                                       Margin="{StaticResource SongTitleMargin}"
                                        Style="{StaticResource BodyStrongTextBlockStyle}" />
                             <TextBlock Grid.Row="1" Text="{x:Bind Subtitle}" Margin="{StaticResource SubtitleMargin}"
                                        Style="{StaticResource SongDetailStyle}" />
@@ -87,12 +94,15 @@
                             <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="{StaticResource LinkSpacing}"
                                         Margin="{StaticResource LinkRowMargin}">
                                 <HyperlinkButton x:Uid="ActionYouTube" Padding="{StaticResource LinkPadding}"
+                                                 FontSize="{StaticResource BodyFontSize}"
                                                  Command="{x:Bind Owner.OpenOnYouTubeCommand}"
                                                  CommandParameter="{x:Bind}" />
                                 <HyperlinkButton x:Uid="ActionCopy" Padding="{StaticResource LinkPadding}"
+                                                 FontSize="{StaticResource BodyFontSize}"
                                                  Command="{x:Bind Owner.CopyCommand}"
                                                  CommandParameter="{x:Bind}" />
                                 <HyperlinkButton x:Uid="ActionDelete" Padding="{StaticResource LinkPadding}"
+                                                 FontSize="{StaticResource BodyFontSize}"
                                                  Command="{x:Bind Owner.DeleteCommand}"
                                                  CommandParameter="{x:Bind}" />
                             </StackPanel>

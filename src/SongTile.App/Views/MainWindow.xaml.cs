@@ -17,7 +17,7 @@ public sealed partial class MainWindow : WindowEx
         AppTitleBar.Title = Title;
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
-        AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
+        AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Standard;
         Navigation.SelectedItem = HomeItem;
 
         // Hiding or leaving the window must not leave the shortcut released.

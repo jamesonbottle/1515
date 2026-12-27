@@ -41,12 +41,12 @@ public sealed partial class SearchingOverlay : Window
         Place();
 
         AppWindow.Show(activateWindow: false);
-        Blink.Begin();
+        Dots.Begin();
     }
 
     public void Hide()
     {
-        Blink.Stop();
+        Dots.Stop();
         AppWindow.Hide();
     }
 

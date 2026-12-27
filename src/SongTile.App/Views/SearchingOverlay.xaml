@@ -5,12 +5,21 @@
 
     <Grid>
         <Grid.Resources>
-            <!-- Half a second on, half a second off. -->
-            <Storyboard x:Name="Blink" RepeatBehavior="Forever">
-                <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Dot" Storyboard.TargetProperty="Opacity">
+            <!-- Dots appear one at a time, 350 ms apart; then the third goes off and on every 350 ms. -->
+            <Storyboard x:Name="Dots">
+                <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Dot1" Storyboard.TargetProperty="Opacity">
+                    <DiscreteDoubleKeyFrame KeyTime="0:0:0" Value="0" />
+                    <DiscreteDoubleKeyFrame KeyTime="0:0:0.35" Value="1" />
+                </DoubleAnimationUsingKeyFrames>
+                <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Dot2" Storyboard.TargetProperty="Opacity">
+                    <DiscreteDoubleKeyFrame KeyTime="0:0:0" Value="0" />
+                    <DiscreteDoubleKeyFrame KeyTime="0:0:0.7" Value="1" />
+                </DoubleAnimationUsingKeyFrames>
+                <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Dot3" Storyboard.TargetProperty="Opacity"
+                                               BeginTime="0:0:1.05" RepeatBehavior="Forever">
                     <DiscreteDoubleKeyFrame KeyTime="0:0:0" Value="1" />
-                    <DiscreteDoubleKeyFrame KeyTime="0:0:0.5" Value="0" />
-                    <DiscreteDoubleKeyFrame KeyTime="0:0:1" Value="1" />
+                    <DiscreteDoubleKeyFrame KeyTime="0:0:0.35" Value="0" />
+                    <DiscreteDoubleKeyFrame KeyTime="0:0:0.7" Value="1" />
                 </DoubleAnimationUsingKeyFrames>
             </Storyboard>
         </Grid.Resources>
@@ -21,11 +30,13 @@
             <Border.Background>
                 <SolidColorBrush x:Name="Tint" Color="{StaticResource OverlayBackgroundColor}" />
             </Border.Background>
-            <!-- The dot is its own text, so it can blink without moving the word. -->
+            <!-- Each dot is its own text, so hiding one doesn't move anything. -->
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
                 <!-- BodyTextBlockStyle uses WinUI's default font: Segoe UI Variable on Windows 11. -->
                 <TextBlock x:Uid="OverlaySearching" Foreground="{StaticResource OverlayTextBrush}" Style="{StaticResource BodyTextBlockStyle}" />
-                <TextBlock x:Name="Dot" Text="." Foreground="{StaticResource OverlayTextBrush}" Style="{StaticResource BodyTextBlockStyle}" />
+                <TextBlock x:Name="Dot1" Text="." Opacity="0" Foreground="{StaticResource OverlayTextBrush}" Style="{StaticResource BodyTextBlockStyle}" />
+                <TextBlock x:Name="Dot2" Text="." Opacity="0" Foreground="{StaticResource OverlayTextBrush}" Style="{StaticResource BodyTextBlockStyle}" />
+                <TextBlock x:Name="Dot3" Text="." Opacity="0" Foreground="{StaticResource OverlayTextBrush}" Style="{StaticResource BodyTextBlockStyle}" />
             </StackPanel>
         </Border>
     </Grid>

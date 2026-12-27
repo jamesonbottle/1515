@@ -8,14 +8,19 @@ public static partial class SettingsValidator
     public static AppSettings Normalize(AppSettings settings)
     {
         var language = (settings.Language ?? "").Trim().Split('-', 2);
-        return new AppSettings(
-            ApiKey: (settings.ApiKey ?? "").Trim(),
-            AndroidPackage: (settings.AndroidPackage ?? "").Trim(),
-            AndroidCert: (settings.AndroidCert ?? "").Replace(":", "").Replace(" ", "").Trim().ToUpperInvariant(),
-            Language: language.Length == 2
+        return settings with
+        {
+            ApiKey = (settings.ApiKey ?? "").Trim(),
+            AndroidPackage = (settings.AndroidPackage ?? "").Trim(),
+            AndroidCert = (settings.AndroidCert ?? "").Replace(":", "").Replace(" ", "").Trim().ToUpperInvariant(),
+            Language = language.Length == 2
                 ? $"{language[0].ToLowerInvariant()}-{language[1].ToUpperInvariant()}"
                 : language[0].ToLowerInvariant(),
-            Country: (settings.Country ?? "").Trim().ToUpperInvariant());
+            Country = (settings.Country ?? "").Trim().ToUpperInvariant(),
+            OverlayOpacity = double.IsFinite(settings.OverlayOpacity)
+                ? Math.Clamp(settings.OverlayOpacity, AppSettings.MinOverlayOpacity, 1)
+                : AppSettings.DefaultOverlayOpacity,
+        };
     }
 
     /// <summary>Returns one message per problem. An empty list means the settings are usable.</summary>

@@ -1,5 +1,4 @@
 using System.Collections.ObjectModel;
-using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using SongTile.Core.Audio;
 using SongTile.Core.Diagnostics;
@@ -17,8 +16,6 @@ public sealed class MainViewModel(
     private CancellationTokenSource? _session;
     private string _status = Prompt;
     private string? _errorMessage;
-    private double _level;
-    private bool _usePcAudio;
 
     /// <summary>Raised when the user tries to listen before the settings are filled in.</summary>
     public event EventHandler? SetupRequested;
@@ -28,6 +25,7 @@ public sealed class MainViewModel(
     public bool IsListening => _session is not null;
     public bool IsIdle => _session is null;
     public string ButtonGlyph => IsListening ? "\uE71A" : "\uE8D6";   // stop : music note
+    public string ButtonLabel => IsListening ? "Stop" : "Listen";
 
     public string Status
     {
@@ -45,18 +43,6 @@ public sealed class MainViewModel(
     }
 
     public bool HasError => ErrorMessage is not null;
-
-    public double Level
-    {
-        get => _level;
-        private set => SetProperty(ref _level, value);
-    }
-
-    public bool UsePcAudio
-    {
-        get => _usePcAudio;
-        set => SetProperty(ref _usePcAudio, value);
-    }
 
     public bool NeedsSetup
     {
@@ -96,15 +82,11 @@ public sealed class MainViewModel(
         try
         {
             var settings = settingsStore.Load();
-            var input = UsePcAudio ? AudioInput.PcPlayback : AudioInput.Microphone;
-            var level = new Progress<double>(peak =>
-            {
-                if (_session == session) Level = Math.Sqrt(peak);
-            });
+            var input = settings.UsePcAudio ? AudioInput.PcPlayback : AudioInput.Microphone;
 
             // Task.Run keeps capture and encoding off the UI thread.
             var songs = await Task.Run(() => recognizer.RecognizeAsync(
-                token => OggOpusEncoder.EncodeStreamAsync(MeterAsync(input, level, token), token),
+                token => OggOpusEncoder.EncodeStreamAsync(audio.CaptureAsync(input, token), token),
                 settings,
                 session.Token));
 
@@ -124,7 +106,6 @@ public sealed class MainViewModel(
         finally
         {
             SetSession(null);
-            Level = 0;
         }
     }
 
@@ -132,22 +113,13 @@ public sealed class MainViewModel(
 
     public void ClearError() => ErrorMessage = null;
 
-    private async IAsyncEnumerable<byte[]> MeterAsync(
-        AudioInput input, IProgress<double> level, [EnumeratorCancellation] CancellationToken cancellationToken)
-    {
-        await foreach (var pcm in audio.CaptureAsync(input, cancellationToken))
-        {
-            level.Report(LevelMeter.Peak(pcm));
-            yield return pcm;
-        }
-    }
-
     private void SetSession(CancellationTokenSource? session)
     {
         _session = session;
         OnPropertyChanged(nameof(IsListening));
         OnPropertyChanged(nameof(IsIdle));
         OnPropertyChanged(nameof(ButtonGlyph));
+        OnPropertyChanged(nameof(ButtonLabel));
     }
 
     private static string Describe(Exception exception) => exception switch

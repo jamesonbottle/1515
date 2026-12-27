@@ -65,6 +65,54 @@ public sealed class SettingsTests : IDisposable
     }
 
     [Fact]
+    public void Older_settings_files_get_the_default_preferences()
+    {
+        Directory.CreateDirectory(_folder);
+        File.WriteAllText(FilePath, """{ "ApiKey": "test-key" }""");
+
+        var loaded = new JsonSettingsStore(FilePath).Load();
+
+        Assert.False(loaded.UsePcAudio);
+        Assert.Equal(AppSettings.DefaultOverlayOpacity, loaded.OverlayOpacity);
+    }
+
+    [Theory]
+    [InlineData(0, AppSettings.MinOverlayOpacity)]
+    [InlineData(5, 1)]
+    [InlineData(double.NaN, AppSettings.DefaultOverlayOpacity)]
+    public void Overlay_opacity_stays_in_range(double saved, double used)
+    {
+        var tidy = SettingsValidator.Normalize(Sample.Settings with { OverlayOpacity = saved });
+
+        Assert.Equal(used, tidy.OverlayOpacity);
+    }
+
+    [Fact]
+    public void Preferences_save_at_once_even_before_setup()
+    {
+        var store = new MemorySettingsStore(new AppSettings());
+        var screen = new SettingsViewModel(store);
+
+        screen.UsePcAudio = true;
+        screen.OverlayOpacityPercent = 40;
+
+        Assert.Equal(new AppSettings(UsePcAudio: true, OverlayOpacity: 0.4), store.Current);
+    }
+
+    [Fact]
+    public void Saving_the_google_values_keeps_the_preferences()
+    {
+        var store = new MemorySettingsStore(Sample.Settings with { UsePcAudio = true, OverlayOpacity = 0.4 });
+        var screen = new SettingsViewModel(store);
+
+        Assert.True(screen.TrySave());
+
+        Assert.True(screen.IsSaved);
+        Assert.True(store.Current.UsePcAudio);
+        Assert.Equal(0.4, store.Current.OverlayOpacity);
+    }
+
+    [Fact]
     public void The_settings_screen_saves_only_valid_values()
     {
         var store = new MemorySettingsStore(new AppSettings());

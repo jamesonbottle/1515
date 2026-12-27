@@ -1,16 +1,24 @@
-<ContentDialog
-    x:Class="SongTile.Views.SettingsDialog"
+<Page
+    x:Class="SongTile.Views.SettingsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    Style="{StaticResource DefaultContentDialogStyle}"
-    Title="Settings"
-    PrimaryButtonText="Save"
-    CloseButtonText="Cancel"
-    DefaultButton="Primary"
-    PrimaryButtonClick="OnSaveClick">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <ScrollViewer>
-        <StackPanel Spacing="12" Padding="0,0,12,0">
+        <StackPanel Spacing="12" Padding="24,0,24,24">
+            <TextBlock Text="Listening" Style="{StaticResource BodyStrongTextBlockStyle}" />
+
+            <ToggleSwitch Header="Audio source" OffContent="Microphone" OnContent="This PC's audio"
+                          IsOn="{x:Bind ViewModel.UsePcAudio, Mode=TwoWay}" />
+
+            <TextBlock Text="Searching overlay" Margin="0,12,0,0"
+                       Style="{StaticResource BodyStrongTextBlockStyle}" />
+
+            <Slider Header="Background opacity (%)" Minimum="20" Maximum="100" StepFrequency="5"
+                    Value="{x:Bind ViewModel.OverlayOpacityPercent, Mode=TwoWay}" />
+
+            <TextBlock Text="Google song search" Margin="0,12,0,0"
+                       Style="{StaticResource BodyStrongTextBlockStyle}" />
+
             <TextBlock TextWrapping="Wrap">
                 Song search needs values that identify the Google app to Google. SongTile doesn't
                 include the key or certificate. What you enter is saved only on this PC.
@@ -36,12 +44,17 @@
                          Text="{x:Bind ViewModel.Country, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
             </Grid>
 
+            <Button Content="Save" Click="OnSaveClick" Style="{StaticResource AccentButtonStyle}" />
+
             <InfoBar Severity="Error" IsClosable="False"
                      IsOpen="{x:Bind ViewModel.HasError, Mode=OneWay}"
                      Message="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}" />
+
+            <InfoBar Severity="Success" IsClosable="False" Message="Saved"
+                     IsOpen="{x:Bind ViewModel.IsSaved, Mode=OneWay}" />
 
             <HyperlinkButton Content="Protocol notes" Padding="0"
                              NavigateUri="https://github.com/autowert66/gle-soundsearch/blob/main/PROTOCOL.md" />
         </StackPanel>
     </ScrollViewer>
-</ContentDialog>
+</Page>

@@ -1,0 +1,31 @@
+<Window
+    x:Class="SongTile.Views.SearchingOverlay"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid>
+        <Grid.Resources>
+            <!-- Half a second on, half a second off. -->
+            <Storyboard x:Name="Blink" RepeatBehavior="Forever">
+                <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Dot" Storyboard.TargetProperty="Opacity">
+                    <DiscreteDoubleKeyFrame KeyTime="0:0:0" Value="1" />
+                    <DiscreteDoubleKeyFrame KeyTime="0:0:0.5" Value="0" />
+                    <DiscreteDoubleKeyFrame KeyTime="0:0:1" Value="1" />
+                </DoubleAnimationUsingKeyFrames>
+            </Storyboard>
+        </Grid.Resources>
+
+        <!-- The label hugs the window's top-right corner; the rest of the window is see-through. -->
+        <Border HorizontalAlignment="Right" VerticalAlignment="Top" CornerRadius="8" Padding="12,8">
+            <!-- Opacity is on the brush, so only the background fades and the text stays solid. -->
+            <Border.Background>
+                <SolidColorBrush x:Name="Tint" Color="#202020" />
+            </Border.Background>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Ellipse x:Name="Dot" Width="8" Height="8" Fill="#FF453A" VerticalAlignment="Center" />
+                <!-- BodyTextBlockStyle uses WinUI's default font: Segoe UI Variable on Windows 11. -->
+                <TextBlock Text="Searching" Foreground="White" Style="{StaticResource BodyTextBlockStyle}" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

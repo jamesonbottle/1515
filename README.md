@@ -14,7 +14,7 @@ start `SongTile.exe`. It needs Windows 10 1809 or later; you don't need to insta
 
 ## First run
 
-The app opens its settings screen and asks for:
+The app opens on its Settings page and asks for:
 
 | Field                     | What it is                                              |
 |---------------------------|---------------------------------------------------------|
@@ -25,6 +25,14 @@ The app opens its settings screen and asks for:
 
 The key and certificate are **not** included in this repository. Entering them makes SongTile
 present itself to Google as the Google app; that is your decision to make.
+
+## Using it
+
+**Home** lists the songs from your last search; press **Listen** to search. The menu button opens
+**Settings**, where you can also choose between the microphone and this PC's audio.
+
+While it listens, a **Searching** label with a blinking dot sits in the top-right corner of the
+primary screen. Clicks pass through it. Settings has a slider for its background opacity.
 
 Values are saved in `%LOCALAPPDATA%\SongTile\settings.json` as plain text. Errors are logged to
 `log.txt` in the same folder. Audio recorded while listening is sent to Google.
@@ -45,7 +53,8 @@ Use `ARM64` instead of `x64` on an Arm PC.
 
 ```
 src/SongTile/            Windows app: XAML views and microphone / PC audio capture
-  Views/                 main screen and settings dialog
+  Views/                 menu, home and settings pages, searching overlay
+  Interop/               Win32 calls that make the overlay see-through
   Audio/                 WASAPI capture (NAudio)
 src/SongTile.Core/       everything that doesn't need Windows
   Audio/                 Ogg/Opus encoding (Concentus)
@@ -60,8 +69,8 @@ tests/SongTile.Core.Tests/   unit tests, plus client tests against a fake server
 
 ## Troubleshooting
 
-- **The level bar stays flat:** in Windows Settings > Privacy & security > Microphone, turn on
-  "Let desktop apps access your microphone".
+- **The microphone picks up nothing:** in Windows Settings > Privacy & security > Microphone, turn
+  on "Let desktop apps access your microphone".
 - **"Google rejected the values":** check the key and certificate in Settings.
 - **PC audio finds nothing:** something has to be playing on the default output device.
 

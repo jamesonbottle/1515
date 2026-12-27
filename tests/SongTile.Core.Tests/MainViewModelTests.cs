@@ -1,3 +1,5 @@
+using System.Runtime.CompilerServices;
+using SongTile.Core.Audio;
 using SongTile.Core.Recognition;
 using SongTile.Core.Settings;
 using SongTile.Core.ViewModels;
@@ -61,6 +63,49 @@ public class MainViewModelTests
 
         Assert.Equal("Stopped", screen.Status);
         Assert.True(screen.IsIdle);
+    }
+
+    [Theory]
+    [InlineData(false, AudioInput.Microphone)]
+    [InlineData(true, AudioInput.PcPlayback)]
+    public async Task Listens_to_the_chosen_source(bool usePcAudio, AudioInput expected)
+    {
+        var audio = new RecordingAudioSource();
+        var screen = new MainViewModel(
+            audio,
+            new OneBlockRecognizer(),
+            new MemorySettingsStore(Sample.Settings with { UsePcAudio = usePcAudio }),
+            new NullLog());
+
+        await screen.ToggleListeningAsync();
+
+        Assert.Null(screen.ErrorMessage);
+        Assert.Equal(expected, audio.Input);
+    }
+
+    private sealed class RecordingAudioSource : IAudioSource
+    {
+        public AudioInput? Input { get; private set; }
+
+        public async IAsyncEnumerable<byte[]> CaptureAsync(
+            AudioInput input, [EnumeratorCancellation] CancellationToken cancellationToken)
+        {
+            Input = input;
+            await Task.Yield();
+            yield return Sample.Tone();
+        }
+    }
+
+    private sealed class OneBlockRecognizer : ISongRecognizer
+    {
+        public async Task<IReadOnlyList<Song>> RecognizeAsync(
+            Func<CancellationToken, IAsyncEnumerable<byte[]>> audio,
+            AppSettings settings,
+            CancellationToken cancellationToken)
+        {
+            await foreach (var _ in audio(cancellationToken)) break;
+            return [];
+        }
     }
 
     private static MainViewModel Screen(

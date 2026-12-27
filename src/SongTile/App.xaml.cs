@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using Microsoft.UI.Xaml;
 using SongTile.Audio;
 using SongTile.Core.Diagnostics;
@@ -15,6 +16,7 @@ public partial class App : Application
 
     private readonly FileLog _log = new(Path.Combine(DataFolder, "log.txt"));
     private Window? _window;
+    private SearchingOverlay? _overlay;
 
     public App()
     {
@@ -30,8 +32,34 @@ public partial class App : Application
         var viewModel = new MainViewModel(
             new WasapiAudioSource(), new GoogleSoundSearchClient(http), settings, _log);
 
-        _window = new MainWindow(new MainPage(viewModel, () => new SettingsViewModel(settings)));
-        _window.Closed += (_, _) => viewModel.Stop();
+        // The overlay is up for exactly as long as the app is listening.
+        void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(MainViewModel.IsListening)) UpdateOverlay(viewModel.IsListening, settings);
+        }
+
+        viewModel.PropertyChanged += OnViewModelChanged;
+
+        _window = new MainWindow(new ShellPage(viewModel, () => new SettingsViewModel(settings)));
+        _window.Closed += (_, _) =>
+        {
+            viewModel.PropertyChanged -= OnViewModelChanged;
+            viewModel.Stop();
+            _overlay?.Close();   // a hidden window would otherwise keep the app running
+        };
         _window.Activate();
+    }
+
+    private void UpdateOverlay(bool listening, ISettingsStore settings)
+    {
+        try
+        {
+            if (listening) (_overlay ??= new SearchingOverlay()).Show(settings.Load().OverlayOpacity);
+            else _overlay?.Hide();
+        }
+        catch (Exception ex)   // the overlay is a nicety: never lose a search over it
+        {
+            _log.Error("Couldn't update the overlay", ex);
+        }
     }
 }

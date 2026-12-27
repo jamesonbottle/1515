@@ -15,6 +15,7 @@ public sealed partial class MainWindow : WindowEx
         InitializeComponent();
         Title = Strings.Get("AppName");
         AppTitleBar.Title = Title;
+        AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico"));
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
         AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Standard;

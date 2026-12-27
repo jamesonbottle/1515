@@ -2,6 +2,7 @@ using Microsoft.UI;
 using Microsoft.UI.Xaml.Controls;
 using Windows.Win32;
 using Windows.Win32.Foundation;
+using Windows.Win32.UI.WindowsAndMessaging;
 using WinUIEx;
 
 namespace SongTile.Services;
@@ -19,8 +20,20 @@ public sealed class TrayService : IDisposable
 
     public unsafe void Show()
     {
-        // The default application icon.
-        var handle = PInvoke.LoadIcon(HINSTANCE.Null, PInvoke.IDI_APPLICATION);
+        // Loaded at the tray's own size, so Windows picks that image from the file instead of scaling one.
+        var file = Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico");
+        HANDLE handle;
+        fixed (char* name = file)
+        {
+            handle = PInvoke.LoadImage(
+                HINSTANCE.Null,
+                name,
+                GDI_IMAGE_TYPE.IMAGE_ICON,
+                PInvoke.GetSystemMetrics(SYSTEM_METRICS_INDEX.SM_CXSMICON),
+                PInvoke.GetSystemMetrics(SYSTEM_METRICS_INDEX.SM_CYSMICON),
+                IMAGE_FLAGS.LR_LOADFROMFILE);
+        }
+
         _icon = new TrayIcon(Id, Win32Interop.GetIconIdFromIcon((nint)handle.Value), Strings.Get("AppName"));
         _icon.ContextMenu += (_, e) => e.Flyout = CreateMenu();
         _icon.LeftDoubleClick += (_, _) => OpenRequested?.Invoke(this, EventArgs.Empty);

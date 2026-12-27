@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
+    <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
     <RootNamespace>SongTile</RootNamespace>
     <AssemblyName>SongTile</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
@@ -28,8 +29,13 @@
     <PackageReference Include="WinUIEx" />
   </ItemGroup>
 
+  <!-- The tray and the title bar load these while the app runs. -->
+  <ItemGroup>
+    <Content Include="Assets\AppIcon.ico;Assets\AppIcon.png" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <ItemGroup Condition="'$(WindowsPackageType)' == 'MSIX'">
-    <Content Include="Assets\*.png" />
+    <Content Include="Assets\*Logo*.png" />
   </ItemGroup>
 
   <ItemGroup>

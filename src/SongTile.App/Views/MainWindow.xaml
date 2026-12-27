@@ -17,7 +17,7 @@
         <!-- The title bar is part of the window's surface, which frames the page as in Task Manager. -->
         <TitleBar x:Name="AppTitleBar" Height="{StaticResource TitleBarHeight}">
             <TitleBar.IconSource>
-                <FontIconSource Glyph="&#xE8D6;" />
+                <ImageIconSource ImageSource="ms-appx:///Assets/AppIcon.png" />
             </TitleBar.IconSource>
         </TitleBar>
 

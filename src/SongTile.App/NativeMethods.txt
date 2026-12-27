@@ -3,8 +3,7 @@ UnregisterHotKey
 WM_HOTKEY
 AllowSetForegroundWindow
 SetForegroundWindow
-LoadIcon
-IDI_APPLICATION
+LoadImage
 GetWindowLongPtr
 SetWindowLongPtr
 WINDOW_EX_STYLE
@@ -27,3 +26,4 @@ FillRect
 GetStockObject
 MonitorFromPoint
 GetDpiForMonitor
+GetSystemMetrics

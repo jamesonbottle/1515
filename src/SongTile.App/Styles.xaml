@@ -10,7 +10,8 @@
     <Thickness x:Key="NavigationViewHeaderMargin">16,16,16,0</Thickness>
     <x:Double x:Key="IconSpacing">8</x:Double>
     <x:Double x:Key="ListenGlyphSize">16</x:Double>
-    <Thickness x:Key="SongCardPadding">12</Thickness>
+    <!-- The highlight is drawn 4,2 inside the item, so this shows as 12 on every side. -->
+    <Thickness x:Key="SongCardPadding">16,14</Thickness>
     <!-- ListView insets each highlight by 4; this puts the cards level with the heading and button. -->
     <Thickness x:Key="SongListMargin">-4,0</Thickness>
     <x:Double x:Key="ArtworkSize">84</x:Double>

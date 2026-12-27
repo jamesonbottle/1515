@@ -20,7 +20,7 @@
     <x:Double x:Key="SongTitleFontSize">16</x:Double>
     <x:Double x:Key="SongDetailFontSize">13</x:Double>
     <!-- Drops the title's capitals just below the artwork's top edge. -->
-    <Thickness x:Key="SongTitleMargin">0,4,0,0</Thickness>
+    <Thickness x:Key="SongTitleMargin">0,2,0,0</Thickness>
     <!-- Extra room above a settings heading, so it groups with what follows it. -->
     <Thickness x:Key="SectionHeadingMargin">0,12,0,0</Thickness>
     <!-- The highlight is drawn 4,2 inside the item, so this shows as 12 on every side. -->
@@ -28,14 +28,16 @@
     <!-- ListView insets each highlight by 4; this puts the cards level with the heading and button. -->
     <Thickness x:Key="SongListMargin">-4,0</Thickness>
     <x:Double x:Key="ArtworkSize">96</x:Double>
-    <Thickness x:Key="SubtitleMargin">0,6,0,0</Thickness>
+    <!-- How far the artwork sits inside its card's highlight; Home's heading and status line up with it. -->
+    <Thickness x:Key="ArtworkInset">12,0,0,0</Thickness>
+    <Thickness x:Key="SubtitleMargin">0</Thickness>
     <!-- The highlight alone marks the selected song. -->
     <x:Boolean x:Key="ListViewItemSelectionIndicatorVisualEnabled">False</x:Boolean>
     <x:Double x:Key="PlaceholderGlyphSize">36</x:Double>
     <Thickness x:Key="LinkPadding">6,4</Thickness>
-    <!-- Cancels the links' padding and 1px border: their text starts on the title's left edge, and the
-         text line, descenders included, ends on the artwork's bottom edge. -->
-    <Thickness x:Key="LinkRowMargin">-7,0,0,-5</Thickness>
+    <!-- Cancels the links' left padding and 1px border, so their text starts on the title's left edge.
+         Their hover highlight ends on the artwork's bottom edge. -->
+    <Thickness x:Key="LinkRowMargin">-7,0,0,0</Thickness>
     <x:Double x:Key="LinkSpacing">0</x:Double>
 
     <!-- The overlay sits over other apps, so it looks the same in the light and dark themes. -->

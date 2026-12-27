@@ -40,7 +40,12 @@ public sealed partial class MainWindow : WindowEx
 
     private void OnSelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
     {
-        sender.Header = Strings.Get(args.IsSettingsSelected ? "PageSettings" : "PageHome");
+        // Home's heading lines up with the artwork, which sits inside its card; Settings' with its page.
+        sender.Header = new TextBlock
+        {
+            Text = Strings.Get(args.IsSettingsSelected ? "PageSettings" : "PageHome"),
+            Margin = args.IsSettingsSelected ? default : (Thickness)Application.Current.Resources["ArtworkInset"],
+        };
         PageFrame.Navigate(args.IsSettingsSelected ? typeof(SettingsPage) : typeof(MainPage));
     }
 }

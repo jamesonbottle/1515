@@ -1,0 +1,10 @@
+bin/
+obj/
+publish/
+.vs/
+.idea/
+*.user
+*.log
+TestResults/
+# Local secrets and settings never belong in the repo
+settings.json

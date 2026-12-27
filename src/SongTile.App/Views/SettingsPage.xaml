@@ -32,7 +32,6 @@
                     Style="{StaticResource AccentButtonStyle}" />
 
             <HyperlinkButton x:Uid="SettingsProtocolNotes" Padding="{StaticResource LinkPadding}"
-                             Margin="{StaticResource EdgeLinkMargin}"
                              NavigateUri="https://github.com/autowert66/gle-soundsearch/blob/main/PROTOCOL.md" />
 
             <TextBlock x:Uid="SettingsOverlayHeading" Style="{StaticResource BodyStrongTextBlockStyle}"

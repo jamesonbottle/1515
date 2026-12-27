@@ -39,6 +39,17 @@
 
             <TextBlock x:Uid="SettingsAppHeading" Style="{StaticResource BodyStrongTextBlockStyle}" />
 
+            <toolkit:SettingsCard x:Uid="SettingsHotkey">
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource IconSpacing}">
+                    <Button x:Name="HotkeyButton" Command="{x:Bind ViewModel.RecordHotkeyCommand}"
+                            Content="{x:Bind ViewModel.HotkeyText, Mode=OneWay}"
+                            PreviewKeyDown="OnHotkeyKeyDown" LostFocus="OnHotkeyLostFocus" />
+                    <HyperlinkButton x:Uid="SettingsHotkeyReset" Command="{x:Bind ViewModel.ResetHotkeyCommand}" />
+                </StackPanel>
+            </toolkit:SettingsCard>
+            <InfoBar Severity="Warning" IsClosable="False"
+                     IsOpen="{x:Bind ViewModel.HasHotkeyError, Mode=OneWay}"
+                     Message="{x:Bind ViewModel.HotkeyError, Mode=OneWay}" />
             <toolkit:SettingsCard x:Uid="SettingsCloseToTray">
                 <ToggleSwitch x:Uid="SettingsCloseToTraySwitch"
                               IsOn="{x:Bind ViewModel.CloseToTray, Mode=TwoWay}" />

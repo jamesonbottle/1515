@@ -44,7 +44,8 @@
         <TextBlock Grid.Row="3" x:Uid="LibraryEmpty" Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay}"
                    HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" />
 
-        <ListView Grid.Row="3" x:Uid="Library" SelectionMode="Single" ItemsSource="{x:Bind ViewModel.Songs}"
+        <ListView Grid.Row="3" x:Uid="Library" SelectionMode="Single" Margin="{StaticResource SongListMargin}"
+                  ItemContainerStyle="{StaticResource SongItemStyle}" ItemsSource="{x:Bind ViewModel.Songs}"
                   SelectedItem="{x:Bind ViewModel.SelectedSong, Mode=TwoWay}"
                   KeyboardAcceleratorPlacementMode="Hidden">
             <ListView.KeyboardAccelerators>
@@ -54,25 +55,26 @@
             </ListView.KeyboardAccelerators>
             <ListView.ItemTemplate>
                 <DataTemplate x:DataType="vm:SongViewModel">
-                    <Grid ColumnSpacing="{StaticResource SectionSpacing}" Padding="{StaticResource SongRowPadding}"
+                    <Grid ColumnSpacing="{StaticResource SectionSpacing}" Padding="{StaticResource SongCardPadding}"
                           AutomationProperties.Name="{x:Bind Description}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <Grid Width="{StaticResource ArtworkSize}" Height="{StaticResource ArtworkSize}"
-                              VerticalAlignment="Top"
+                              VerticalAlignment="Center"
                               Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
                             <!-- Shows through when there is no cover. -->
                             <FontIcon Glyph="&#xEC4F;" FontSize="{StaticResource PlaceholderGlyphSize}" />
                             <Image Stretch="UniformToFill" Source="{x:Bind Artwork}" />
                         </Grid>
-                        <StackPanel Grid.Column="1">
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
                             <TextBlock Text="{x:Bind Title}" TextWrapping="Wrap"
                                        Style="{StaticResource BodyStrongTextBlockStyle}" />
                             <TextBlock Text="{x:Bind Subtitle}" Style="{StaticResource SecondaryTextStyle}" />
                             <TextBlock Text="{x:Bind Date}" Style="{StaticResource SecondaryTextStyle}" />
-                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource SectionSpacing}">
+                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource LinkSpacing}"
+                                        Margin="{StaticResource LinkRowMargin}">
                                 <HyperlinkButton x:Uid="ActionYouTube" Padding="{StaticResource LinkPadding}"
                                                  Command="{x:Bind Owner.OpenOnYouTubeCommand}"
                                                  CommandParameter="{x:Bind}" />

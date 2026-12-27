@@ -22,9 +22,24 @@ public sealed class AppSettings
     /// <summary>Opacity of the "Searching" overlay's background; its text stays solid.</summary>
     public double OverlayOpacity { get; set; } = DefaultOverlayOpacity;
 
+    // Zero, as in a database from before the shortcut could be changed, means the default.
+    public int HotkeyModifiers { get; set; }
+    public int HotkeyKey { get; set; }
+
     public string ApiKey { get; set; } = "";
     public string AndroidPackage { get; set; } = ProtocolConstants.DefaultAndroidPackage;
     public string AndroidCert { get; set; } = "";
+
+    [Ignore]
+    public Hotkey Hotkey
+    {
+        get
+        {
+            var stored = new Hotkey((Library.HotkeyModifiers)HotkeyModifiers, HotkeyKey);
+            return stored.IsValid ? stored : Hotkey.Default;
+        }
+        set => (HotkeyModifiers, HotkeyKey) = ((int)value.Modifiers, value.Key);
+    }
 
     [Ignore]
     public ApiCredentials Credentials => new(ApiKey, AndroidPackage, AndroidCert);

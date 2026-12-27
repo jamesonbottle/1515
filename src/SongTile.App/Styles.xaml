@@ -10,16 +10,27 @@
     <Thickness x:Key="NavigationViewHeaderMargin">16,16,16,0</Thickness>
     <x:Double x:Key="IconSpacing">8</x:Double>
     <x:Double x:Key="ListenGlyphSize">16</x:Double>
-    <Thickness x:Key="SongRowPadding">0,8</Thickness>
-    <x:Double x:Key="ArtworkSize">80</x:Double>
+    <Thickness x:Key="SongCardPadding">12</Thickness>
+    <!-- ListView insets each highlight by 4; this puts the cards level with the heading and button. -->
+    <Thickness x:Key="SongListMargin">-4,0</Thickness>
+    <x:Double x:Key="ArtworkSize">84</x:Double>
     <x:Double x:Key="PlaceholderGlyphSize">32</x:Double>
-    <Thickness x:Key="LinkPadding">0</Thickness>
+    <Thickness x:Key="LinkPadding">8,4</Thickness>
+    <!-- Pulls the first link's text level with the title, while its highlight stays roomy. -->
+    <Thickness x:Key="LinkRowMargin">-8,2,0,0</Thickness>
+    <x:Double x:Key="LinkSpacing">4</x:Double>
 
     <!-- The overlay sits over other apps, so it looks the same in the light and dark themes. -->
     <Color x:Key="OverlayBackgroundColor">#202020</Color>
     <SolidColorBrush x:Key="OverlayTextBrush" Color="#D0D0D0" />
     <Thickness x:Key="OverlayPadding">12,8</Thickness>
     <x:Double x:Key="OverlayMinWidth">136</x:Double>
+
+    <Style x:Key="SongItemStyle" TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Margin" Value="0,0,0,4" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
 
     <Style x:Key="SecondaryTextStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextBlockStyle}">
         <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />

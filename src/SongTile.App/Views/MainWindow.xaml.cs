@@ -1,4 +1,5 @@
 using Microsoft.UI.Windowing;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using SongTile.Services;
 using Windows.Win32;
@@ -18,6 +19,13 @@ public sealed partial class MainWindow : WindowEx
         SetTitleBar(AppTitleBar);
         AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
         Navigation.SelectedItem = HomeItem;
+
+        // Hiding or leaving the window must not leave the shortcut released.
+        Activated += (_, e) =>
+        {
+            if (e.WindowActivationState == WindowActivationState.Deactivated && PageFrame.Content is SettingsPage page)
+                page.ViewModel.CancelRecording();
+        };
     }
 
     public void ShowSettings() => Navigation.SelectedItem = Navigation.SettingsItem;

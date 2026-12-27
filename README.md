@@ -31,13 +31,13 @@ present itself to Google as the Google app; that is your decision to make.
 
 ## Using it
 
-- **Listen** (Ctrl+L), the tray menu or **Alt+X** from anywhere starts a search; the same cancels it.
+- **Listen** (Ctrl+L), the tray menu or a global shortcut (**Alt+X** unless changed) from anywhere starts a search; the same cancels it.
 - While it searches, a **Searching** label with animated dots sits at the top right of the primary
   screen. Clicks pass through it. It can't show over exclusive fullscreen.
 - Matches are kept as a list, newest first. Each has links to open it on YouTube (Ctrl+Y on the
   selected one), copy `artist - title` (Ctrl+C) or delete it (Delete). Settings is in the menu.
 - Each match also raises a Windows notification.
-- Settings: close to tray (on), start hidden, start with Windows, overlay background opacity.
+- Settings: the shortcut (up to 3 keys), close to tray (on), start hidden, start with Windows, overlay background opacity.
 
 Everything is kept in the `data` folder next to the exe: the database, covers and logs. The values
 you enter are stored there **as plain text**, so don't share that folder.

@@ -6,7 +6,7 @@ namespace SongTile.Core.Library;
 /// <summary>Songs and settings in one SQLite file. The calls are serialised.</summary>
 public sealed class SqliteLibraryStore : ILibraryStore, IAsyncDisposable
 {
-    public const int SchemaVersion = 1;
+    public const int SchemaVersion = 2;   // 2 added the shortcut
 
     private readonly string _path;
     private readonly SemaphoreSlim _gate = new(1, 1);

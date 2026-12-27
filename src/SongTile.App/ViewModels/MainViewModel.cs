@@ -83,7 +83,7 @@ public sealed partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(IsEmpty));
     }
 
-    public void ShowShortcutTaken() => Show(Strings.Get("ShortcutTaken"));
+    public void ShowShortcutTaken(string message) => Show(message);
 
     // Concurrent, because the same button cancels.
     [RelayCommand(AllowConcurrentExecutions = true)]

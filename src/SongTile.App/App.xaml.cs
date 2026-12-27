@@ -113,6 +113,7 @@ public partial class App : Application
         services.AddSingleton<NotificationService>();
         services.AddSingleton<TrayService>();
         services.AddSingleton<HotkeyService>();
+        services.AddSingleton<IHotkeyService>(p => p.GetRequiredService<HotkeyService>());
         return builder.Build();
     }
 
@@ -156,18 +157,21 @@ public partial class App : Application
 
         var hotkey = Get<HotkeyService>();
         hotkey.Pressed += (_, _) => viewModel.ListenCommand.Execute(null);
-        var shortcutTaken = !hotkey.Register(window);
+        var shortcutTaken = !hotkey.Register(window, settings.Current.Hotkey);
         if (shortcutTaken)
         {
             Log.Warning("The global shortcut is already taken");
-            viewModel.ShowShortcutTaken();
+            viewModel.ShowShortcutTaken(ShortcutTakenText(settings.Current.Hotkey));
         }
 
         var needsSetup = CredentialValidator.Validate(settings.Current.Credentials).Count > 0;
         if (needsSetup) window.ShowSettings();
         if (needsSetup || !settings.Current.StartHidden) window.ShowToUser();
-        else if (shortcutTaken) notifications.ShowText(Strings.Get("ShortcutTaken"));
+        else if (shortcutTaken) notifications.ShowText(ShortcutTakenText(settings.Current.Hotkey));
     }
+
+    private static string ShortcutTakenText(Hotkey hotkey) =>
+        Strings.Get("ShortcutTaken").Replace("{0}", HotkeyNames.For(hotkey), StringComparison.Ordinal);
 
     private async Task QuitAsync()
     {

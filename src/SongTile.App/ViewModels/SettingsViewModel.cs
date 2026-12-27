@@ -11,15 +11,19 @@ namespace SongTile.ViewModels;
 public sealed partial class SettingsViewModel : ObservableObject
 {
     private readonly SettingsService _settings;
+    private readonly IHotkeyService _hotkeys;
+    private bool _isRecording;
+    private string _hotkeyError = "";
     private string _apiKey;
     private string _androidPackage;
     private string _androidCert;
     private bool _isSaved;
     private string _errorMessage = "";
 
-    public SettingsViewModel(SettingsService settings)
+    public SettingsViewModel(SettingsService settings, IHotkeyService hotkeys)
     {
         _settings = settings;
+        _hotkeys = hotkeys;
         _apiKey = settings.Current.ApiKey;
         _androidPackage = settings.Current.AndroidPackage;
         _androidCert = settings.Current.AndroidCert;
@@ -66,6 +70,72 @@ public sealed partial class SettingsViewModel : ObservableObject
             _ = TrySaveAsync(s => s.OverlayOpacity = opacity, CancellationToken.None);
             OnPropertyChanged();
         }
+    }
+
+    public bool IsRecording
+    {
+        get => _isRecording;
+        private set
+        {
+            if (SetProperty(ref _isRecording, value)) OnPropertyChanged(nameof(HotkeyText));
+        }
+    }
+
+    public string HotkeyText =>
+        IsRecording ? Strings.Get("HotkeyPrompt") : HotkeyNames.For(_settings.Current.Hotkey);
+
+    public string HotkeyError
+    {
+        get => _hotkeyError;
+        private set
+        {
+            if (SetProperty(ref _hotkeyError, value)) OnPropertyChanged(nameof(HasHotkeyError));
+        }
+    }
+
+    public bool HasHotkeyError => HotkeyError.Length > 0;
+
+    public void CancelRecording()
+    {
+        if (!IsRecording) return;
+        IsRecording = false;
+        HotkeyError = "";
+        _hotkeys.Resume();
+    }
+
+    /// <summary>Takes a typed combination; stays recording if it isn't allowed.</summary>
+    public async Task RecordAsync(Hotkey hotkey)
+    {
+        if (!IsRecording) return;
+        if (!hotkey.IsValid)
+        {
+            HotkeyError = Strings.Get("HotkeyInvalid");
+            return;
+        }
+        await ChangeHotkeyAsync(hotkey);
+    }
+
+    [RelayCommand]
+    private void RecordHotkey()
+    {
+        _hotkeys.Suspend();
+        HotkeyError = "";
+        IsRecording = true;
+    }
+
+    [RelayCommand]
+    private Task ResetHotkeyAsync() => ChangeHotkeyAsync(Hotkey.Default);
+
+    private async Task ChangeHotkeyAsync(Hotkey hotkey)
+    {
+        var changed = _hotkeys.TryChange(hotkey);
+        IsRecording = false;
+        HotkeyError = changed
+            ? ""
+            : Strings.Get("ShortcutTaken").Replace("{0}", HotkeyNames.For(hotkey), StringComparison.Ordinal);
+        if (!changed) return;
+        await TrySaveAsync(s => s.Hotkey = hotkey, CancellationToken.None);
+        OnPropertyChanged(nameof(HotkeyText));
     }
 
     public bool IsSaved

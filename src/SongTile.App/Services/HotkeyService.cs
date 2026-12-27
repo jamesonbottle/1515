@@ -1,4 +1,5 @@
 using Microsoft.UI.Xaml;
+using SongTile.Core.Library;
 using Windows.Win32;
 using Windows.Win32.Foundation;
 using Windows.Win32.UI.Input.KeyboardAndMouse;
@@ -7,35 +8,71 @@ using WinUIEx.Messaging;
 
 namespace SongTile.Services;
 
-/// <summary>The global shortcut, Alt+X.</summary>
-public sealed class HotkeyService : IDisposable
+public interface IHotkeyService
+{
+    /// <summary>False, keeping the old shortcut, when another program owns the new one.</summary>
+    bool TryChange(Hotkey hotkey);
+
+    /// <summary>Releases the shortcut, so that a new one can be typed.</summary>
+    void Suspend();
+
+    void Resume();
+}
+
+/// <summary>The global shortcut.</summary>
+public sealed class HotkeyService : IHotkeyService, IDisposable
 {
     private const int Id = 1;
-    private const HOT_KEY_MODIFIERS Modifiers = HOT_KEY_MODIFIERS.MOD_ALT | HOT_KEY_MODIFIERS.MOD_NOREPEAT;
-    private const uint Key = 'X';
 
     private WindowManager? _manager;
     private HWND _window;
+    private Hotkey _hotkey = Hotkey.Default;
     private bool _registered;
 
     public event EventHandler? Pressed;
 
     /// <summary>False when another program already owns the shortcut.</summary>
-    public bool Register(Window window)
+    public bool Register(Window window, Hotkey hotkey)
     {
         _window = (HWND)window.GetWindowHandle();
         _manager = WindowManager.Get(window);
         _manager.WindowMessageReceived += OnMessage;
-        return _registered = PInvoke.RegisterHotKey(_window, Id, Modifiers, Key);
+        _hotkey = hotkey;
+        return Take(hotkey);
+    }
+
+    public bool TryChange(Hotkey hotkey)
+    {
+        Suspend();
+        if (Take(hotkey))
+        {
+            _hotkey = hotkey;
+            return true;
+        }
+        Resume();
+        return false;
+    }
+
+    public void Suspend()
+    {
+        if (_registered) PInvoke.UnregisterHotKey(_window, Id);
+        _registered = false;
+    }
+
+    public void Resume()
+    {
+        if (!_registered && _manager is not null) Take(_hotkey);
     }
 
     public void Dispose()
     {
+        Suspend();
         if (_manager is not null) _manager.WindowMessageReceived -= OnMessage;
         _manager = null;
-        if (_registered) PInvoke.UnregisterHotKey(_window, Id);
-        _registered = false;
     }
+
+    private bool Take(Hotkey hotkey) => _registered = PInvoke.RegisterHotKey(
+        _window, Id, (HOT_KEY_MODIFIERS)hotkey.Modifiers | HOT_KEY_MODIFIERS.MOD_NOREPEAT, (uint)hotkey.Key);
 
     private void OnMessage(object? sender, WindowMessageEventArgs e)
     {

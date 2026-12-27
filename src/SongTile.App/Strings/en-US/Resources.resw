@@ -26,7 +26,7 @@
   <data name="NoYouTubePage" xml:space="preserve"><value>“{0}” was recognized, but it has no YouTube page.</value></data>
   <data name="LibraryEmpty.Text" xml:space="preserve"><value>Songs you recognize appear here.</value></data>
   <data name="Library.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Recognized songs</value></data>
-  <data name="ShortcutTaken" xml:space="preserve"><value>The Alt+X shortcut is already used by another program.</value></data>
+  <data name="ShortcutTaken" xml:space="preserve"><value>The {0} shortcut is already used by another program.</value></data>
   <data name="TrayListen" xml:space="preserve"><value>Listen</value></data>
   <data name="TrayOpen" xml:space="preserve"><value>Open</value></data>
   <data name="TrayQuit" xml:space="preserve"><value>Quit</value></data>
@@ -57,4 +57,13 @@
   <data name="PageHome" xml:space="preserve"><value>Home</value></data>
   <data name="PageSettings" xml:space="preserve"><value>Settings</value></data>
   <data name="ActionCopy.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Copy artist - title</value></data>
+  <data name="Key_Control" xml:space="preserve"><value>Ctrl</value></data>
+  <data name="Key_Alt" xml:space="preserve"><value>Alt</value></data>
+  <data name="Key_Shift" xml:space="preserve"><value>Shift</value></data>
+  <data name="Key_Windows" xml:space="preserve"><value>Win</value></data>
+  <data name="SettingsHotkey.Header" xml:space="preserve"><value>Shortcut</value></data>
+  <data name="SettingsHotkey.Description" xml:space="preserve"><value>Starts and stops a search from anywhere. Up to 3 keys.</value></data>
+  <data name="SettingsHotkeyReset.Content" xml:space="preserve"><value>Reset</value></data>
+  <data name="HotkeyPrompt" xml:space="preserve"><value>Press keys… (Esc cancels)</value></data>
+  <data name="HotkeyInvalid" xml:space="preserve"><value>Use Ctrl, Alt or Win with a letter or digit, or an F key. Three keys at most.</value></data>
 </root>

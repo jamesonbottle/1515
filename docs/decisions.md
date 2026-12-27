@@ -5,6 +5,8 @@
 | When are notifications shown? | On every match. |
 | What makes two matches the same song? | `track_id`. When either side has none, artist and title, ignoring case. |
 | What does Alt+X do while already listening? | Cancels the search. |
+| Custom shortcut | One combination of at most 3 keys: a letter or digit with Ctrl, Alt or Win (Shift may be added), or an F key. |
+| Window size | Fixed; no resizing or maximizing. |
 | "Open on YouTube" without a `youtube_id`? | Says which song was recognized and that it has no YouTube page. |
 | Product name | SongTile, kept from the first version. |
 | API key, Android package, certificate | Entered by the user in Settings, not kept in source. |

@@ -31,6 +31,27 @@ public sealed class ControllerTests
     }
 
     [TestMethod]
+    public async Task MatchIsReportedOnceItsArtworkIsReady()
+    {
+        var cover = new SlowArtwork();
+        await using var app = await App.CreateAsync(
+            (_, _) => Task.FromResult<RecognizedSong?>(Samples.Song("Found")), artwork: cover);
+        var saved = new TaskCompletionSource();
+        app.Controller.LibraryChanged += (_, _) => saved.TrySetResult();
+        Song? matched = null;
+        app.Controller.Matched += (_, song) => matched = song;
+
+        var search = app.Controller.ListenAsync();
+        await saved.Task;
+        Assert.IsNull(matched);
+
+        cover.File.SetResult("cover.jpg");
+        await search;
+
+        Assert.AreEqual("cover.jpg", matched!.ArtworkFile);
+    }
+
+    [TestMethod]
     public async Task NoMatchIsAState()
     {
         await using var app = await App.CreateAsync((_, _) => Task.FromResult<RecognizedSong?>(null));
@@ -103,7 +124,8 @@ public sealed class ControllerTests
         public static async Task<App> CreateAsync(
             Func<Action, CancellationToken, Task<RecognizedSong?>> answer,
             FakePcmSource? source = null,
-            bool configured = true)
+            bool configured = true,
+            IArtworkCache? artwork = null)
         {
             var app = new App();
             app.Store = new SqliteLibraryStore(app._folder.File("library.db"));
@@ -122,7 +144,7 @@ public sealed class ControllerTests
                 source ?? new FakePcmSource(),
                 new FakeRecognizer(answer),
                 app.Store,
-                new NoArtwork(),
+                artwork ?? new NoArtwork(),
                 app._log,
                 Quick);
             return app;

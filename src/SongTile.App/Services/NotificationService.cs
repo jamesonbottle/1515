@@ -37,16 +37,19 @@ public sealed class NotificationService : IDisposable
     public void ShowMatch(Song song)
     {
         ArgumentNullException.ThrowIfNull(song);
-        ShowText(song.Title, song.Artist);
+        Show(song.Title, song.Artist, song.ArtworkFile);
     }
 
-    public void ShowText(string title, string? detail = null)
+    public void ShowText(string title, string? detail = null) => Show(title, detail, null);
+
+    private void Show(string title, string? detail, string? image)
     {
         if (!_registered) return;
         try
         {
             var builder = new AppNotificationBuilder().AddText(title);
             if (!string.IsNullOrEmpty(detail)) builder.AddText(detail);
+            if (image is not null && File.Exists(image)) builder.SetAppLogoOverride(new Uri(image));
             AppNotificationManager.Default.Show(builder.BuildNotification());
         }
         catch (Exception ex)

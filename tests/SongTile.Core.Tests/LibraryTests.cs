@@ -94,6 +94,25 @@ public sealed class LibraryTests
     }
 
     [TestMethod]
+    [DataRow(new byte[] { 0xFF, 0xD8, 0xFF, 0xE0 }, ".jpg")]
+    [DataRow(new byte[] { 0x89, 0x50, 0x4E, 0x47 }, ".png")]
+    [DataRow(new byte[] { 0x47, 0x49, 0x46, 0x38 }, ".gif")]
+    public async Task ArtworkIsNamedForItsFormat(byte[] bytes, string extension)
+    {
+        using var folder = new TempFolder();
+        using var handler = new FakeHttp(() => new(HttpStatusCode.OK) { Content = new ByteArrayContent(bytes) });
+        using var http = new HttpClient(handler);
+        var cache = new ArtworkCache(http, folder.File("art"));
+
+        var first = await cache.GetAsync("https://example.invalid/cover", None);
+        var second = await cache.GetAsync("https://example.invalid/cover", None);
+
+        Assert.AreEqual(extension, Path.GetExtension(first));
+        Assert.AreEqual(first, second);
+        Assert.AreEqual(1, handler.Calls);
+    }
+
+    [TestMethod]
     public async Task MissingArtworkIsNull()
     {
         using var folder = new TempFolder();

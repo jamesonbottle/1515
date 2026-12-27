@@ -166,6 +166,14 @@ internal sealed class NoArtwork : IArtworkCache
     public Task<string?> GetAsync(string? url, CancellationToken cancellationToken) => Task.FromResult<string?>(null);
 }
 
+/// <summary>A cover that arrives when the test says so.</summary>
+internal sealed class SlowArtwork : IArtworkCache
+{
+    public TaskCompletionSource<string?> File { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    public Task<string?> GetAsync(string? url, CancellationToken cancellationToken) => File.Task;
+}
+
 internal sealed class FakeHttp(Func<HttpResponseMessage> respond) : HttpMessageHandler
 {
     public int Calls { get; private set; }

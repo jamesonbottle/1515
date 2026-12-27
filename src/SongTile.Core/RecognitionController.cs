@@ -121,20 +121,25 @@ public sealed class RecognitionController(
         _current = null;
         Set(RecognitionState.Idle);
         LibraryChanged?.Invoke(this, EventArgs.Empty);
-        Matched?.Invoke(this, song);
 
         try
         {
             // The session's 20 s is for the search; a cover gets its own limit from HttpClient.
             var file = await artwork.GetAsync(song.ArtworkUrl, CancellationToken.None);
-            if (file is null || file == song.ArtworkFile) return;
-            await store.SetArtworkAsync(song.Id, file, CancellationToken.None);
-            LibraryChanged?.Invoke(this, EventArgs.Empty);
+            if (file is not null && file != song.ArtworkFile)
+            {
+                await store.SetArtworkAsync(song.Id, file, CancellationToken.None);
+                song.ArtworkFile = file;
+                LibraryChanged?.Invoke(this, EventArgs.Empty);
+            }
         }
         catch (Exception ex)
         {
             log.Warning(ex, "Couldn't save artwork");
         }
+
+        // Last, so the notification has the cover. A cover that can't be had doesn't stop it.
+        Matched?.Invoke(this, song);
     }
 
     private void Set(RecognitionState state, RecognitionError? error = null)

@@ -12,7 +12,10 @@ public interface IArtworkCache
 public sealed class ArtworkCache(HttpClient http, string folder) : IArtworkCache
 {
     private const long MaxBytes = 10 * 1024 * 1024;
-    private const string Extension = ".img";
+    private const string UnknownExtension = ".img";
+
+    // Windows notifications only take these, and go by the file's extension.
+    private static readonly string[] ImageExtensions = [".jpg", ".png", ".gif"];
 
     public async Task<string?> GetAsync(string? url, CancellationToken cancellationToken)
     {
@@ -21,8 +24,8 @@ public sealed class ArtworkCache(HttpClient http, string folder) : IArtworkCache
             return null;
 
         var name = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(uri.AbsoluteUri)));
-        var file = Path.Combine(folder, name + Extension);
-        if (File.Exists(file)) return file;
+        var path = Path.Combine(folder, name);
+        if (ImageExtensions.Select(e => path + e).FirstOrDefault(File.Exists) is { } cached) return cached;
 
         try
         {
@@ -33,6 +36,7 @@ public sealed class ArtworkCache(HttpClient http, string folder) : IArtworkCache
             if (bytes.LongLength is 0 or > MaxBytes) return null;
 
             Directory.CreateDirectory(folder);
+            var file = path + ExtensionFor(bytes);
             var temporary = file + ".tmp";
             await File.WriteAllBytesAsync(temporary, bytes, cancellationToken);
             File.Move(temporary, file, overwrite: true);
@@ -45,4 +49,10 @@ public sealed class ArtworkCache(HttpClient http, string folder) : IArtworkCache
             return null;
         }
     }
+
+    private static string ExtensionFor(ReadOnlySpan<byte> bytes) =>
+        bytes.StartsWith((ReadOnlySpan<byte>)[0xFF, 0xD8, 0xFF]) ? ".jpg"
+        : bytes.StartsWith((ReadOnlySpan<byte>)[0x89, 0x50, 0x4E, 0x47]) ? ".png"
+        : bytes.StartsWith("GIF8"u8) ? ".gif"
+        : UnknownExtension;
 }

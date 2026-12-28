@@ -154,12 +154,21 @@ public sealed class ControllerTests
 
     private sealed class App : IAsyncDisposable
     {
-        private readonly TempFolder _folder = new();
-        private Serilog.Core.Logger? _log;
+        private readonly TempFolder _folder;
+        private readonly Serilog.Core.Logger _log;
 
-        public SqliteLibraryStore Store { get; private set; } = null!;
+        private App(
+            TempFolder folder, SqliteLibraryStore store, Serilog.Core.Logger log, RecognitionController controller)
+        {
+            _folder = folder;
+            _log = log;
+            Store = store;
+            Controller = controller;
+        }
 
-        public RecognitionController Controller { get; private set; } = null!;
+        public SqliteLibraryStore Store { get; }
+
+        public RecognitionController Controller { get; }
 
         public static async Task<App> CreateAsync(
             Func<Action, CancellationToken, Task<RecognizedSong?>> answer,
@@ -169,14 +178,14 @@ public sealed class ControllerTests
             Func<ILibraryStore, ILibraryStore>? wrapStore = null,
             LogRecorder? sink = null)
         {
-            var app = new App();
-            var log = new LoggerConfiguration();
-            if (sink is not null) log.WriteTo.Sink(sink);
-            app._log = log.CreateLogger();
-            app.Store = new SqliteLibraryStore(app._folder.File("library.db"));
+            var folder = new TempFolder();
+            var configuration = new LoggerConfiguration();
+            if (sink is not null) configuration.WriteTo.Sink(sink);
+            var log = configuration.CreateLogger();
+            var store = new SqliteLibraryStore(folder.File("library.db"));
             if (configured)
             {
-                await app.Store.SaveSettingsAsync(
+                await store.SaveSettingsAsync(
                     new AppSettings
                     {
                         ApiKey = Samples.Credentials.ApiKey,
@@ -185,20 +194,20 @@ public sealed class ControllerTests
                     CancellationToken.None);
             }
 
-            app.Controller = new RecognitionController(
+            var controller = new RecognitionController(
                 source ?? new FakePcmSource(),
                 new FakeRecognizer(answer),
-                wrapStore?.Invoke(app.Store) ?? app.Store,
+                wrapStore?.Invoke(store) ?? store,
                 artwork ?? new NoArtwork(),
-                app._log,
+                log,
                 Quick);
-            return app;
+            return new App(folder, store, log, controller);
         }
 
         public async ValueTask DisposeAsync()
         {
             await Store.DisposeAsync();
-            _log?.Dispose();
+            _log.Dispose();
             _folder.Dispose();
         }
     }

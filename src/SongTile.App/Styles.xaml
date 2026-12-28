@@ -25,10 +25,9 @@
     <Thickness x:Key="SectionHeadingMargin">0,12,0,0</Thickness>
     <!-- The highlight is drawn 4,2 inside the item, so this shows as 12 on every side. -->
     <Thickness x:Key="SongCardPadding">16,14</Thickness>
-    <!-- The card padding (16) takes up the page's left padding, so the artwork starts on the page's left edge,
-         with the highlight around it in the margin. On the right, the highlight stays level with the button
-         and the scroll bar sits outside it, in the page's padding. -->
-    <Thickness x:Key="SongListMargin">-16,0,-16,0</Thickness>
+    <!-- ListView insets each highlight by 4; margin and padding together put the cards level with the
+         heading and button, and the scroll bar outside them, in the page's right padding. -->
+    <Thickness x:Key="SongListMargin">-4,0,-16,0</Thickness>
     <Thickness x:Key="SongListPadding">0,0,12,0</Thickness>
     <x:Double x:Key="ArtworkSize">96</x:Double>
     <!-- As if the status had a link's highlight (6,4 padding, 1 border) starting on the heading's left edge

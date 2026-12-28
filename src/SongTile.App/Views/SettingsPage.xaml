@@ -38,13 +38,6 @@
             <HyperlinkButton x:Uid="SettingsProtocolNotes" Padding="{StaticResource LinkPadding}"
                              NavigateUri="https://github.com/autowert66/gle-soundsearch/blob/main/PROTOCOL.md" />
 
-            <TextBlock x:Uid="SettingsOverlayHeading" Style="{StaticResource BodyStrongTextBlockStyle}"
-                       Margin="{StaticResource SectionHeadingMargin}" />
-
-            <Slider x:Uid="SettingsOverlayOpacity" Minimum="20" Maximum="100" StepFrequency="5"
-                    Margin="{StaticResource LinkTextInset}"
-                    Value="{x:Bind ViewModel.OverlayOpacityPercent, Mode=TwoWay}" />
-
             <TextBlock x:Uid="SettingsAppHeading" Style="{StaticResource BodyStrongTextBlockStyle}"
                        Margin="{StaticResource SectionHeadingMargin}" />
 

@@ -45,12 +45,6 @@
     <Thickness x:Key="LinkRowMargin">-7,0,0,0</Thickness>
     <x:Double x:Key="LinkSpacing">0</x:Double>
 
-    <!-- The overlay sits over other apps, so it looks the same in the light and dark themes. -->
-    <Color x:Key="OverlayBackgroundColor">#202020</Color>
-    <SolidColorBrush x:Key="OverlayTextBrush" Color="#D0D0D0" />
-    <Thickness x:Key="OverlayPadding">12,8</Thickness>
-    <x:Double x:Key="OverlayMinWidth">136</x:Double>
-
     <Style x:Key="SongItemStyle" TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
         <Setter Property="Padding" Value="0" />
         <Setter Property="Margin" Value="0,0,0,4" />

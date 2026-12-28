@@ -9,9 +9,6 @@ public sealed class AppSettings
 {
     public const int RowId = 1;
 
-    public const double DefaultOverlayOpacity = 0.7;
-    public const double MinOverlayOpacity = 0.2;
-
     [PrimaryKey]
     public int Id { get; set; } = RowId;
 
@@ -21,9 +18,6 @@ public sealed class AppSettings
 
     public bool StartHidden { get; set; }
     public bool Autostart { get; set; }
-
-    /// <summary>Opacity of the "Searching" overlay's background; its text stays solid.</summary>
-    public double OverlayOpacity { get; set; } = DefaultOverlayOpacity;
 
     // Zero, as in a database from before the shortcut could be changed, means the default.
     public int HotkeyModifiers { get; set; }

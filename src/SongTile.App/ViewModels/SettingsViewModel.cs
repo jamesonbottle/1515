@@ -79,19 +79,6 @@ public sealed partial class SettingsViewModel : ObservableObject
         private set => SetProperty(ref _autostartRefused, value);
     }
 
-    // Saved as the slider moves; the next search uses it.
-    public double OverlayOpacityPercent
-    {
-        get => Math.Round(_settings.Current.OverlayOpacity * 100);
-        set
-        {
-            var opacity = Math.Clamp(value / 100, AppSettings.MinOverlayOpacity, 1);
-            if (Math.Abs(opacity - _settings.Current.OverlayOpacity) < 0.001) return;
-            _ = TrySaveAsync(s => s.OverlayOpacity = opacity, CancellationToken.None);
-            OnPropertyChanged();
-        }
-    }
-
     public bool IsRecording
     {
         get => _isRecording;

@@ -8,6 +8,7 @@ namespace SongTile.Core;
 public enum RecognitionState
 {
     Idle,
+    Waiting,   // for the start sound to end
     Listening,
     Searching,
     NoMatch,
@@ -30,7 +31,8 @@ public sealed class RecognitionController(
     ILibraryStore store,
     IArtworkCache artwork,
     ILogger log,
-    RecognitionTiming timing)
+    RecognitionTiming timing,
+    ISearchCue cue)
 {
     private CancellationTokenSource? _current;
 
@@ -38,7 +40,8 @@ public sealed class RecognitionController(
 
     public RecognitionError? Error { get; private set; }
 
-    public bool IsBusy => State is RecognitionState.Listening or RecognitionState.Searching;
+    public bool IsBusy =>
+        State is RecognitionState.Waiting or RecognitionState.Listening or RecognitionState.Searching;
 
     public event EventHandler? StateChanged;
 
@@ -68,12 +71,9 @@ public sealed class RecognitionController(
 
         using var session = new CancellationTokenSource();
         _current = session;
-        Set(RecognitionState.Listening);
+        Set(RecognitionState.Waiting);
 
-        // Wall clock: loopback delivers nothing during silence.
-        session.CancelAfter(timing.Total);
         using var listen = CancellationTokenSource.CreateLinkedTokenSource(session.Token);
-        listen.CancelAfter(timing.Listen);
 
         try
         {
@@ -86,6 +86,14 @@ public sealed class RecognitionController(
                 if (_current == session) Set(RecognitionState.Error, RecognitionError.MissingCredentials);
                 return;
             }
+
+            await cue.PlayAsync(session.Token);
+            if (_current != session) return;   // cancelled just as the sound ended
+            Set(RecognitionState.Listening);
+
+            // Wall clock: loopback delivers nothing during silence. Counted from here, after the cue.
+            session.CancelAfter(timing.Total);
+            listen.CancelAfter(timing.Listen);
 
             var stop = listen.Token;
             var audio = OggOpusPipeline.EncodeAsync(await Task.Run(() => source.Open(stop), stop));

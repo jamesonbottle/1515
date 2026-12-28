@@ -112,8 +112,8 @@ them. That changes how dependencies are updated.
 
 | # | Where | What | Status |
 |---|-------|------|--------|
-| K1 | `NativeWindow.cs:40-50,71-80`, `TransparentBackdrop.cs` | Blur-behind over an empty region and painting black, to make the overlay transparent | open |
-| K2 | `SearchingOverlay.xaml.cs:39-41` | `Place()` called twice, for per-monitor DPI | open |
+| K1 | `NativeWindow.cs:40-50,71-80`, `TransparentBackdrop.cs` | Blur-behind over an empty region and painting black, to make the overlay transparent | removed with the overlay |
+| K2 | `SearchingOverlay.xaml.cs:39-41` | `Place()` called twice, for per-monitor DPI | removed with the overlay |
 | K3 | `MainWindow.xaml.cs:14,63-68` | Fixed 300 ms wait for the minimize animation | open |
 | K4 | `SettingsPage.xaml:6-8` | `IsTabStop` on the `ScrollViewer` to stop it jumping | open |
 | K5 | `SongTile.App.csproj:41-59` | MSBuild targets that filter `.mui` files, one hooking a private target | open |
@@ -127,8 +127,7 @@ them. That changes how dependencies are updated.
 - Empty `catch (OperationCanceledException)` in `S3Recognizer.UploadAsync`: filtered to our own cancellation.
 - `TryWriteAsync` returning false: the read side reports why the call ended.
 - `catch { ...; throw; }` in `WasapiLoopbackSource` and `SqliteLibraryStore`: cleanup, then rethrow.
-- Catch-and-log around notifications, the overlay, autostart and covers: optional features, each logged.
-- `_ =` on Win32 calls in `NativeWindow`: cosmetic calls with nothing to do on failure.
+- Catch-and-log around notifications, autostart and covers: optional features, each logged.
 - `_host!` and `Path.GetDirectoryName(...)!`: the value can't be null there.
 - `CancellationToken.None` when saving a match or settings: a save must not be cut off half way.
 - Fixed `en-US`/`US` locale, unnamed protocol numbers: recorded decisions and the reverse-engineered protocol.

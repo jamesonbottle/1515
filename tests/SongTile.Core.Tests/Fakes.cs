@@ -130,7 +130,13 @@ internal sealed class FakeService : CallInvoker
 /// <summary>Silence until the stop token fires, like a loopback capture.</summary>
 internal sealed class FakePcmSource(Exception? failure = null) : IPcmSource
 {
-    public IPcmReader Open(CancellationToken stopToken) => failure is null ? new Reader(stopToken) : throw failure;
+    public int Opens { get; private set; }
+
+    public IPcmReader Open(CancellationToken stopToken)
+    {
+        Opens++;
+        return failure is null ? new Reader(stopToken) : throw failure;
+    }
 
     private sealed class Reader(CancellationToken stop) : IPcmReader
     {
@@ -154,6 +160,28 @@ internal sealed class FakeRecognizer(Func<Action, CancellationToken, Task<Recogn
         ApiCredentials credentials,
         Action audioSent,
         CancellationToken cancellationToken) => answer(audioSent, cancellationToken);
+}
+
+internal sealed class NoCue : ISearchCue
+{
+    public Task PlayAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+}
+
+/// <summary>A start sound that lasts until the test says so.</summary>
+internal sealed class SlowCue : ISearchCue
+{
+    public TaskCompletionSource Playing { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    public TaskCompletionSource Done { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    /// <summary>As when a cancel comes too late for the sound to notice.</summary>
+    public bool IgnoresCancellation { get; init; }
+
+    public Task PlayAsync(CancellationToken cancellationToken)
+    {
+        Playing.TrySetResult();
+        return IgnoresCancellation ? Done.Task : Done.Task.WaitAsync(cancellationToken);
+    }
 }
 
 internal sealed class NoArtwork : IArtworkCache

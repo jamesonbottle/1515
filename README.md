@@ -36,12 +36,12 @@ present itself to Google as the Google app; that is your decision to make.
 ## Using it
 
 - **Listen** (Ctrl+L), the tray menu or a global shortcut (**Alt+X** unless changed) from anywhere starts a search; the same cancels it.
-- While it searches, a **Searching** label with animated dots sits at the top right of the primary
-  screen. Clicks pass through it. It can't show over exclusive fullscreen.
+- A search starts with a **Searching** notification and its sound. The window says **Waiting** for 2
+  seconds, then SongTile starts listening, so the sound isn't recorded. The notification is removed when the search ends.
 - Matches are kept as a list, newest first. Each has links to open it on YouTube (Ctrl+Y on the
   selected one), copy `artist - title` (Ctrl+C) or delete it (Delete). Settings is in the menu.
 - Each match also raises a Windows notification with its cover.
-- Settings: the shortcut (up to 3 keys), close to tray (on), minimize to tray (on), start with Windows, start hidden (needs start with Windows), overlay background opacity.
+- Settings: the shortcut (up to 3 keys), close to tray (on), minimize to tray (on), start with Windows, start hidden (needs start with Windows).
 
 Everything is kept in the package's own `data` folder: the database, covers and logs. The values
 you enter are stored there **as plain text**, so don't share that folder.

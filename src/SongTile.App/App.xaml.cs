@@ -115,8 +115,8 @@ public partial class App : Application
         services.AddSingleton<IShell, Shell>();
         services.AddSingleton<MainViewModel>();
         services.AddTransient<SettingsViewModel>();
-        services.AddSingleton<OverlayService>();
         services.AddSingleton<NotificationService>();
+        services.AddSingleton<ISearchCue>(p => p.GetRequiredService<NotificationService>());
         services.AddSingleton<TrayService>();
         services.AddSingleton<HotkeyService>();
         services.AddSingleton<IHotkeyService>(p => p.GetRequiredService<HotkeyService>());
@@ -154,11 +154,13 @@ public partial class App : Application
             if (state == WindowState.Minimized && settings.Current.MinimizeToTray) _ = window.HideOnceMinimizedAsync();
         };
 
-        Get<OverlayService>().Attach(controller);
-
         var notifications = Get<NotificationService>();
         notifications.Clicked += (_, _) => ShowFromAnotherThread();
         notifications.Register();
+        controller.StateChanged += (_, _) =>
+        {
+            if (!controller.IsBusy) _ = notifications.ClearSearchingAsync();
+        };
         controller.Matched += (_, song) => notifications.ShowMatch(song);
 
         var tray = Get<TrayService>();
@@ -198,8 +200,8 @@ public partial class App : Application
             Get<RecognitionController>().Cancel();
             Get<HotkeyService>().Dispose();
             Get<TrayService>().Dispose();
+            await Get<NotificationService>().ClearSearchingAsync();
             Get<NotificationService>().Dispose();
-            Get<OverlayService>().Close();
             _window?.Close();
             await ((IAsyncDisposable)_host!).DisposeAsync();
         }

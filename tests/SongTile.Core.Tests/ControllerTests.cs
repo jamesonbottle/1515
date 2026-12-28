@@ -10,7 +10,9 @@ public sealed class ControllerTests
 {
     private static readonly RecognitionTiming Quick = new(TimeSpan.FromMilliseconds(200), TimeSpan.FromSeconds(2));
     private static readonly RecognitionState[] MatchStates =
-        [RecognitionState.Listening, RecognitionState.Searching, RecognitionState.Idle];
+        [
+            RecognitionState.Waiting, RecognitionState.Listening, RecognitionState.Searching, RecognitionState.Idle,
+        ];
 
     [TestMethod]
     public async Task MatchIsSavedAndReported()
@@ -111,6 +113,58 @@ public sealed class ControllerTests
     }
 
     [TestMethod]
+    public async Task CaptureWaitsForTheCue()
+    {
+        var cue = new SlowCue();
+        var source = new FakePcmSource();
+        await using var app = await App.CreateAsync(
+            (_, _) => Task.FromResult<RecognizedSong?>(null), source, cue: cue);
+
+        var search = app.Controller.ListenAsync();
+        await cue.Playing.Task;
+        Assert.AreEqual(RecognitionState.Waiting, app.Controller.State);
+        Assert.AreEqual(0, source.Opens);
+
+        cue.Done.SetResult();
+        await search;
+
+        Assert.AreEqual(1, source.Opens);
+    }
+
+    [TestMethod]
+    public async Task CancellingDuringTheCueNeverStartsACapture()
+    {
+        var cue = new SlowCue();
+        var source = new FakePcmSource();
+        await using var app = await App.CreateAsync(Never, source, cue: cue);
+
+        var search = app.Controller.ListenAsync();
+        await cue.Playing.Task;
+        app.Controller.Cancel();
+        await search;
+
+        Assert.AreEqual(0, source.Opens);
+        Assert.AreEqual(RecognitionState.Idle, app.Controller.State);
+    }
+
+    [TestMethod]
+    public async Task CancellingJustAsTheCueEndsStaysCancelled()
+    {
+        var cue = new SlowCue { IgnoresCancellation = true };
+        var source = new FakePcmSource();
+        await using var app = await App.CreateAsync(Never, source, cue: cue);
+
+        var search = app.Controller.ListenAsync();
+        await cue.Playing.Task;
+        app.Controller.Cancel();
+        cue.Done.SetResult();
+        await search;
+
+        Assert.AreEqual(RecognitionState.Idle, app.Controller.State);
+        Assert.AreEqual(0, source.Opens);
+    }
+
+    [TestMethod]
     public async Task SavingAnOldSearchLeavesANewOneAlone()
     {
         var calls = 0;
@@ -129,7 +183,7 @@ public sealed class ControllerTests
         store.Release.SetResult();
         await first;
 
-        Assert.AreEqual(RecognitionState.Listening, app.Controller.State);
+        Assert.IsTrue(app.Controller.IsBusy);
         app.Controller.Cancel();
         await second;
     }
@@ -177,7 +231,8 @@ public sealed class ControllerTests
             bool configured = true,
             IArtworkCache? artwork = null,
             Func<ILibraryStore, ILibraryStore>? wrapStore = null,
-            LogRecorder? sink = null)
+            LogRecorder? sink = null,
+            ISearchCue? cue = null)
         {
             var folder = new TempFolder();
             var configuration = new LoggerConfiguration();
@@ -201,7 +256,8 @@ public sealed class ControllerTests
                 wrapStore?.Invoke(store) ?? store,
                 artwork ?? new NoArtwork(),
                 log,
-                Quick);
+                Quick,
+                cue ?? new NoCue());
             return new App(folder, store, log, controller);
         }
 

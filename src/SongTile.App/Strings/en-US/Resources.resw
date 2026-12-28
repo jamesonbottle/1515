@@ -9,6 +9,7 @@
   <data name="Listen" xml:space="preserve"><value>Listen</value></data>
   <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="State_Idle" xml:space="preserve"><value>Tap to identify a song</value></data>
+  <data name="State_Waiting" xml:space="preserve"><value>Waiting</value></data>
   <data name="State_Listening" xml:space="preserve"><value>Listening to this PC</value></data>
   <data name="State_Searching" xml:space="preserve"><value>Searching</value></data>
   <data name="State_NoMatch" xml:space="preserve"><value>No match. Try again.</value></data>
@@ -33,7 +34,6 @@
   <data name="TrayListen" xml:space="preserve"><value>Listen</value></data>
   <data name="TrayOpen" xml:space="preserve"><value>Open</value></data>
   <data name="TrayQuit" xml:space="preserve"><value>Quit</value></data>
-  <data name="OverlaySearching.Text" xml:space="preserve"><value>Searching</value></data>
   <data name="SettingsSearchHeading.Text" xml:space="preserve"><value>Google song search</value></data>
   <data name="SettingsDisclaimer.Text" xml:space="preserve"><value>Song search needs values that identify the Google app to Google. SongTile doesn't include the key or certificate. What you enter is saved only on this PC.</value></data>
   <data name="SettingsApiKey.Header" xml:space="preserve"><value>API key</value></data>
@@ -58,8 +58,6 @@
   <data name="SettingsStartHiddenSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Start hidden</value></data>
   <data name="SettingsAutostart.Header" xml:space="preserve"><value>Start with Windows</value></data>
   <data name="SettingsAutostartSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Start with Windows</value></data>
-  <data name="SettingsOverlayHeading.Text" xml:space="preserve"><value>Searching overlay</value></data>
-  <data name="SettingsOverlayOpacity.Header" xml:space="preserve"><value>Background opacity (%)</value></data>
   <data name="PageHome" xml:space="preserve"><value>Home</value></data>
   <data name="PageSettings" xml:space="preserve"><value>Settings</value></data>
   <data name="ActionCopy.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Copy artist - title</value></data>

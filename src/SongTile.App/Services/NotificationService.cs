@@ -1,14 +1,24 @@
 using Microsoft.Windows.AppNotifications;
 using Microsoft.Windows.AppNotifications.Builder;
 using Serilog;
+using SongTile.Core;
 using SongTile.Core.Library;
 
 namespace SongTile.Services;
 
-/// <summary>Windows notifications, shown for every match. A failure is logged and never stops a search.</summary>
-public sealed class NotificationService : IDisposable
+/// <summary>
+/// Windows notifications: one when a search starts and one for every match. A failure is logged and never
+/// stops a search.
+/// </summary>
+public sealed class NotificationService : ISearchCue, IDisposable
 {
+    private const string SearchingTag = "searching";
+
+    // Room for Windows' notification sound, which starts a moment after the notification is shown.
+    private static readonly TimeSpan SoundTime = TimeSpan.FromSeconds(2);
+
     private bool _registered;
+    private Task _removal = Task.CompletedTask;
 
     public event EventHandler? Clicked;
 
@@ -34,6 +44,18 @@ public sealed class NotificationService : IDisposable
         }
     }
 
+    public async Task PlayAsync(CancellationToken cancellationToken)
+    {
+        if (!_registered) return;   // no notification, so no sound to wait for
+        await _removal;             // or it could take away the new notification
+        cancellationToken.ThrowIfCancellationRequested();
+        Show(Strings.Get("State_Searching"), null, null, SearchingTag);
+        await Task.Delay(SoundTime, cancellationToken);
+    }
+
+    /// <summary>Takes the "Searching" notification away once the search has ended.</summary>
+    public Task ClearSearchingAsync() => _registered ? _removal = RemoveSearchingAsync() : _removal;
+
     public void ShowMatch(Song song)
     {
         ArgumentNullException.ThrowIfNull(song);
@@ -45,7 +67,19 @@ public sealed class NotificationService : IDisposable
 
     public void ShowText(string title, string? detail = null) => Show(title, detail, null);
 
-    private void Show(string title, string? detail, Uri? image)
+    private static async Task RemoveSearchingAsync()
+    {
+        try
+        {
+            await AppNotificationManager.Default.RemoveByTagAsync(SearchingTag);
+        }
+        catch (Exception ex)
+        {
+            Log.Warning(ex, "Couldn't remove the searching notification");
+        }
+    }
+
+    private void Show(string title, string? detail, Uri? image, string? tag = null)
     {
         if (!_registered) return;
         try
@@ -53,6 +87,7 @@ public sealed class NotificationService : IDisposable
             var builder = new AppNotificationBuilder().AddText(title);
             if (!string.IsNullOrEmpty(detail)) builder.AddText(detail);
             if (image is not null) builder.SetAppLogoOverride(image);
+            if (tag is not null) builder.SetTag(tag);
             AppNotificationManager.Default.Show(builder.BuildNotification());
         }
         catch (Exception ex)

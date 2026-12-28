@@ -142,7 +142,7 @@ public partial class App : Application
         {
             if (_quitting) return;
             e.Cancel = true;
-            if (settings.Current.CloseToTray) window.AppWindow.Hide();
+            if (settings.Current.CloseToTray) window.HideToTray();
             else await QuitAsync();
         };
 

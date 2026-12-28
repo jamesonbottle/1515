@@ -51,6 +51,13 @@ public sealed partial class MainWindow : WindowEx
         PInvoke.SetForegroundWindow((HWND)this.GetWindowHandle());
     }
 
+    /// <summary>Minimizes, then leaves the taskbar, as KeePassXC does on close.</summary>
+    public void HideToTray()
+    {
+        this.Minimize();
+        AppWindow.Hide();
+    }
+
     private void UpdateTitleBarIcon() => AppTitleBar.IconSource =
         new ImageIconSource { ImageSource = new BitmapImage(ThemeIcons.TitleBarImage(Root.ActualTheme)) };
 

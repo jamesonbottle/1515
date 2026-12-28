@@ -29,18 +29,7 @@ jobs:
       - name: Test
         run: dotnet test tests/SongTile.Core.Tests -c Release
 
-      - name: Publish and zip
-        shell: pwsh
-        run: |
-          $version = "$env:TAG".TrimStart('v')
-          foreach ($arch in 'x64', 'arm64') {
-            dotnet publish src/SongTile.App -c Release -r "win-$arch" --self-contained -p:Version=$version -o "publish/$arch"
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            Copy-Item README.md, THIRD-PARTY-NOTICES.md "publish/$arch"
-            Compress-Archive "publish/$arch/*" "SongTile-$env:TAG-win-$arch.zip"
-          }
-
-      - name: Build the MSIX packages
+      - name: Build the MSIX
         shell: pwsh
         run: |
           $version = "$env:TAG".TrimStart('v')
@@ -49,14 +38,12 @@ jobs:
           [xml]$xml = Get-Content $manifest
           $xml.Package.Identity.Version = "$version.0"
           $xml.Save($manifest)
-          foreach ($arch in 'x64', 'arm64') {
-            dotnet publish src/SongTile.App -c Release -r "win-$arch" --self-contained "-p:Platform=$arch" -p:Version=$version -p:WindowsPackageType=MSIX -p:GenerateAppxPackageOnBuild=true -p:AppxPackageSigningEnabled=false -p:AppxBundle=Never "-p:AppxPackageDir=$PWD/msix/$arch/"
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            Copy-Item (Get-ChildItem "msix/$arch" -Recurse -Filter SongTile*.msix | Select-Object -First 1) "SongTile-$env:TAG-win-$arch.msix"
-          }
+          dotnet publish src/SongTile.App -c Release -r win-x64 --self-contained -p:Platform=x64 -p:Version=$version -p:WindowsPackageType=MSIX -p:GenerateAppxPackageOnBuild=true -p:AppxPackageSigningEnabled=false -p:AppxBundle=Never "-p:AppxPackageDir=$PWD/msix/"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item (Get-ChildItem msix -Recurse -Filter SongTile*.msix | Select-Object -First 1) "SongTile-$env:TAG-win-x64.msix"
 
       - name: Create the GitHub Release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create $env:TAG (Get-Item SongTile-*.zip, SongTile-*.msix).FullName --target $env:GITHUB_SHA --generate-notes
+        run: gh release create $env:TAG (Get-Item SongTile-*.msix).FullName --target $env:GITHUB_SHA --generate-notes

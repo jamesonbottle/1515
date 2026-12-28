@@ -9,8 +9,8 @@
 | Window size | Fixed at 460 x 738 (close to the golden ratio); no resizing or maximizing. |
 | Song card | One line each for title and details, so the title sits just under the top of the artwork and the links end on its bottom edge. No selection bar. |
 | "Open on YouTube" without a `youtube_id`? | Says which song was recognized and that it has no YouTube page. |
-| Release files | Only the en-US resources are shipped. |
-| MSIX | Built beside the ZIP, unsigned, for installing with `-AllowUnsigned`. |
+| Languages | Only the en-US resources are shipped. |
+| Release files | CI and releases build only the x64 MSIX, unsigned, for installing with `-AllowUnsigned`. |
 | Product name | SongTile, kept from the first version. |
 | API key, Android package, certificate | Entered by the user in Settings, not kept in source. |
 | Searching overlay | The implementation from the first version (`claude/searching-overlay`), not the plan's overlay section. |

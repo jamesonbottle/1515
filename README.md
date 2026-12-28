@@ -11,20 +11,14 @@ saved or logged. The microphone is not used.
 
 ## Get it
 
-Take the ZIP for your PC from **Releases**, unzip it anywhere you can write to, and start
-`SongTile.exe`. It needs Windows 10 1809 or later; nothing else has to be installed. To update,
-replace the files and keep the `data` folder. The build is unsigned, so SmartScreen or Smart App
-Control may warn about it or block it.
-
-### Or install the MSIX (Windows 11)
-
-The `.msix` is unsigned and meant for testing. In PowerShell **run as administrator**:
+Take the `.msix` from **Releases**. It is for x64 PCs with Windows 11, and it is unsigned and meant for
+testing. In PowerShell **run as administrator**:
 
 ```
 Add-AppxPackage -Path .\SongTile-<version>-win-x64.msix -AllowUnsigned
 ```
 
-It keeps its own data, separate from the ZIP's `data` folder, and uninstalling it deletes that data.
+Uninstalling it deletes its data.
 
 ## First run
 
@@ -49,7 +43,7 @@ present itself to Google as the Google app; that is your decision to make.
 - Each match also raises a Windows notification with its cover.
 - Settings: the shortcut (up to 3 keys), close to tray (on), minimize to tray (on), start hidden, start with Windows, overlay background opacity.
 
-Everything is kept in the `data` folder next to the exe: the database, covers and logs. The values
+Everything is kept in the package's own `data` folder: the database, covers and logs. The values
 you enter are stored there **as plain text**, so don't share that folder.
 
 The icon follows the theme: black on light, white on dark. The tray and taskbar follow the Windows mode,
@@ -65,7 +59,7 @@ dotnet test tests/SongTile.Core.Tests
 dotnet run --project src/SongTile.App
 ```
 
-Every push to `main` that passes CI publishes x64 and ARM64 ZIPs to a GitHub Release, numbered
+Every push to `main` that passes CI publishes the x64 MSIX to a GitHub Release, numbered
 `v1.0.<run>`. A `v*` tag pushed by hand releases that version.
 
 ## Credits

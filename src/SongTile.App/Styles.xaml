@@ -14,8 +14,7 @@
     <x:Double x:Key="CardSpacing">4</x:Double>
     <!-- The window is narrower than the toolkit's 476, which would move every card's control under its text. -->
     <x:Double x:Key="SettingsCardWrapThreshold">286</x:Double>
-    <x:Double x:Key="ListenGlyphSize">16</x:Double>
-    <!-- Keeps the button its width without a note beside "Listen". -->
+    <!-- Keeps the button its width without an icon beside "Listen". -->
     <x:Double x:Key="ListenButtonMinWidth">88</x:Double>
     <!-- One step up from WinUI's 14 and 12. -->
     <x:Double x:Key="BodyFontSize">15</x:Double>

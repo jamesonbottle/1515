@@ -27,13 +27,8 @@
                 <Button.KeyboardAccelerators>
                     <KeyboardAccelerator Modifiers="Control" Key="L" />
                 </Button.KeyboardAccelerators>
-                <StackPanel Orientation="Horizontal" Spacing="{StaticResource IconSpacing}">
-                    <!-- Only "Cancel" has an icon: stop. -->
-                    <FontIcon Glyph="&#xE71A;" FontSize="{StaticResource ListenGlyphSize}"
-                              Visibility="{x:Bind ViewModel.IsBusy, Mode=OneWay}" />
-                    <TextBlock Text="{x:Bind ViewModel.ListenLabel, Mode=OneWay}"
-                               FontSize="{StaticResource BodyFontSize}" />
-                </StackPanel>
+                <TextBlock Text="{x:Bind ViewModel.ListenLabel, Mode=OneWay}"
+                           FontSize="{StaticResource BodyFontSize}" />
             </Button>
         </Grid>
 

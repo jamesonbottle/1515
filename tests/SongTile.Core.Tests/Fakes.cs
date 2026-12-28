@@ -224,3 +224,34 @@ internal sealed class UnsizedContent(int megabytes) : HttpContent
         return false;
     }
 }
+
+/// <summary>A store whose saving of a match waits until the test says so.</summary>
+internal sealed class SlowStore(ILibraryStore inner) : ILibraryStore
+{
+    public TaskCompletionSource Saving { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    public TaskCompletionSource Release { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    public async Task<Song> SaveMatchAsync(
+        RecognizedSong match, DateTime matchedAtUtc, CancellationToken cancellationToken)
+    {
+        Saving.TrySetResult();
+        await Release.Task;
+        return await inner.SaveMatchAsync(match, matchedAtUtc, cancellationToken);
+    }
+
+    public Task<IReadOnlyList<Song>> GetSongsAsync(CancellationToken cancellationToken) =>
+        inner.GetSongsAsync(cancellationToken);
+
+    public Task SetArtworkAsync(int songId, string artworkFile, CancellationToken cancellationToken) =>
+        inner.SetArtworkAsync(songId, artworkFile, cancellationToken);
+
+    public Task DeleteSongAsync(int songId, CancellationToken cancellationToken) =>
+        inner.DeleteSongAsync(songId, cancellationToken);
+
+    public Task<AppSettings> GetSettingsAsync(CancellationToken cancellationToken) =>
+        inner.GetSettingsAsync(cancellationToken);
+
+    public Task SaveSettingsAsync(AppSettings settings, CancellationToken cancellationToken) =>
+        inner.SaveSettingsAsync(settings, cancellationToken);
+}

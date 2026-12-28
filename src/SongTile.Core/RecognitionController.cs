@@ -118,8 +118,13 @@ public sealed class RecognitionController(
     private async Task SaveAsync(RecognizedSong match, CancellationTokenSource session)
     {
         var song = await store.SaveMatchAsync(match, DateTime.UtcNow, CancellationToken.None);
-        _current = null;
-        Set(RecognitionState.Idle);
+
+        // The user may have cancelled, or begun another search, while this one was being saved.
+        if (_current == session)
+        {
+            _current = null;
+            Set(RecognitionState.Idle);
+        }
         LibraryChanged?.Invoke(this, EventArgs.Empty);
 
         try

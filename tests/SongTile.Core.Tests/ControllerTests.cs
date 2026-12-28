@@ -106,6 +106,30 @@ public sealed class ControllerTests
         Assert.AreEqual(RecognitionError.MissingCredentials, app.Controller.Error);
     }
 
+    [TestMethod]
+    public async Task SavingAnOldSearchLeavesANewOneAlone()
+    {
+        var calls = 0;
+        SlowStore? store = null;
+        await using var app = await App.CreateAsync(
+            async (sent, cancellationToken) => calls++ == 0
+                ? Samples.Song("First")
+                : await Never(sent, cancellationToken),
+            wrapStore: inner => store = new SlowStore(inner));
+
+        var first = app.Controller.ListenAsync();
+        await store!.Saving.Task;   // the match is on its way into the database
+        app.Controller.Cancel();
+        var second = app.Controller.ListenAsync();
+
+        store.Release.SetResult();
+        await first;
+
+        Assert.AreEqual(RecognitionState.Listening, app.Controller.State);
+        app.Controller.Cancel();
+        await second;
+    }
+
     private static async Task<RecognizedSong?> Never(Action sent, CancellationToken cancellationToken)
     {
         await Task.Delay(Timeout.Infinite, cancellationToken);
@@ -125,7 +149,8 @@ public sealed class ControllerTests
             Func<Action, CancellationToken, Task<RecognizedSong?>> answer,
             FakePcmSource? source = null,
             bool configured = true,
-            IArtworkCache? artwork = null)
+            IArtworkCache? artwork = null,
+            Func<ILibraryStore, ILibraryStore>? wrapStore = null)
         {
             var app = new App();
             app.Store = new SqliteLibraryStore(app._folder.File("library.db"));
@@ -143,7 +168,7 @@ public sealed class ControllerTests
             app.Controller = new RecognitionController(
                 source ?? new FakePcmSource(),
                 new FakeRecognizer(answer),
-                app.Store,
+                wrapStore?.Invoke(app.Store) ?? app.Store,
                 artwork ?? new NoArtwork(),
                 app._log,
                 Quick);

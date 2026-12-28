@@ -4,7 +4,8 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:toolkit="using:CommunityToolkit.WinUI.Controls">
 
-    <ScrollViewer>
+    <!-- A tab stop, so a click on empty space focuses this and not the first box, which would scroll to it. -->
+    <ScrollViewer IsTabStop="True">
         <StackPanel Spacing="{StaticResource SectionSpacing}" Padding="{StaticResource PagePadding}">
             <TextBlock x:Uid="SettingsSearchHeading" Style="{StaticResource BodyStrongTextBlockStyle}" />
 

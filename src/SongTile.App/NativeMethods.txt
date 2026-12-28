@@ -29,3 +29,5 @@ GetStockObject
 MonitorFromPoint
 GetDpiForMonitor
 GetSystemMetrics
+GetCurrentPackageFullName
+WIN32_ERROR

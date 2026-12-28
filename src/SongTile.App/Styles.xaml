@@ -37,6 +37,8 @@
     <x:Boolean x:Key="ListViewItemSelectionIndicatorVisualEnabled">False</x:Boolean>
     <x:Double x:Key="PlaceholderGlyphSize">36</x:Double>
     <Thickness x:Key="LinkPadding">6,4</Thickness>
+    <!-- Starts a control where a link's text starts: the padding above and the 1px border. -->
+    <Thickness x:Key="LinkTextInset">7,0,0,0</Thickness>
     <!-- Cancels the links' left padding and 1px border, so their text starts on the title's left edge.
          Their hover highlight ends on the artwork's bottom edge. -->
     <Thickness x:Key="LinkRowMargin">-7,0,0,0</Thickness>

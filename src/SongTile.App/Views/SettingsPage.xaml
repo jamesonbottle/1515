@@ -9,28 +9,31 @@
         <StackPanel Spacing="{StaticResource SectionSpacing}" Padding="{StaticResource PagePadding}">
             <TextBlock x:Uid="SettingsSearchHeading" Style="{StaticResource BodyStrongTextBlockStyle}" />
 
-            <TextBlock x:Uid="SettingsDisclaimer" TextWrapping="Wrap" />
+            <!-- In line with the text of the link below. -->
+            <StackPanel Spacing="{StaticResource SectionSpacing}" Margin="{StaticResource LinkTextInset}">
+                <TextBlock x:Uid="SettingsDisclaimer" TextWrapping="Wrap" />
 
-            <PasswordBox x:Uid="SettingsApiKey" x:Name="ApiKeyBox"
-                         Password="{x:Bind ViewModel.ApiKey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <PasswordBox x:Uid="SettingsApiKey" x:Name="ApiKeyBox"
+                             Password="{x:Bind ViewModel.ApiKey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
-            <TextBox x:Uid="SettingsAndroidPackage" x:Name="AndroidPackageBox" IsSpellCheckEnabled="False"
-                     Text="{x:Bind ViewModel.AndroidPackage, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBox x:Uid="SettingsAndroidPackage" x:Name="AndroidPackageBox" IsSpellCheckEnabled="False"
+                         Text="{x:Bind ViewModel.AndroidPackage, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
-            <TextBox x:Uid="SettingsAndroidCert" x:Name="AndroidCertBox" IsSpellCheckEnabled="False"
-                     Text="{x:Bind ViewModel.AndroidCert, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBox x:Uid="SettingsAndroidCert" x:Name="AndroidCertBox" IsSpellCheckEnabled="False"
+                         Text="{x:Bind ViewModel.AndroidCert, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
-            <InfoBar Severity="Error" IsClosable="False"
-                     Visibility="{x:Bind ViewModel.HasError, Mode=OneWay}"
-                     IsOpen="{x:Bind ViewModel.HasError, Mode=OneWay}"
-                     Message="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}" />
+                <InfoBar Severity="Error" IsClosable="False"
+                         Visibility="{x:Bind ViewModel.HasError, Mode=OneWay}"
+                         IsOpen="{x:Bind ViewModel.HasError, Mode=OneWay}"
+                         Message="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}" />
 
-            <InfoBar x:Uid="SettingsSaved" Severity="Success" IsClosable="False"
-                     Visibility="{x:Bind ViewModel.IsSaved, Mode=OneWay}"
-                     IsOpen="{x:Bind ViewModel.IsSaved, Mode=OneWay}" />
+                <InfoBar x:Uid="SettingsSaved" Severity="Success" IsClosable="False"
+                         Visibility="{x:Bind ViewModel.IsSaved, Mode=OneWay}"
+                         IsOpen="{x:Bind ViewModel.IsSaved, Mode=OneWay}" />
 
-            <Button x:Uid="SettingsSave" Command="{x:Bind ViewModel.SaveCommand}"
-                    Style="{StaticResource AccentButtonStyle}" />
+                <Button x:Uid="SettingsSave" Command="{x:Bind ViewModel.SaveCommand}"
+                        Style="{StaticResource AccentButtonStyle}" />
+            </StackPanel>
 
             <HyperlinkButton x:Uid="SettingsProtocolNotes" Padding="{StaticResource LinkPadding}"
                              NavigateUri="https://github.com/autowert66/gle-soundsearch/blob/main/PROTOCOL.md" />
@@ -39,6 +42,7 @@
                        Margin="{StaticResource SectionHeadingMargin}" />
 
             <Slider x:Uid="SettingsOverlayOpacity" Minimum="20" Maximum="100" StepFrequency="5"
+                    Margin="{StaticResource LinkTextInset}"
                     Value="{x:Bind ViewModel.OverlayOpacityPercent, Mode=TwoWay}" />
 
             <TextBlock x:Uid="SettingsAppHeading" Style="{StaticResource BodyStrongTextBlockStyle}"

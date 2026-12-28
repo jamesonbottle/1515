@@ -9,8 +9,8 @@
   <data name="Listen" xml:space="preserve"><value>Listen</value></data>
   <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="State_Idle" xml:space="preserve"><value>Tap to identify a song</value></data>
-  <data name="State_Listening" xml:space="preserve"><value>Listening to this PC…</value></data>
-  <data name="State_Searching" xml:space="preserve"><value>Searching…</value></data>
+  <data name="State_Listening" xml:space="preserve"><value>Listening to this PC</value></data>
+  <data name="State_Searching" xml:space="preserve"><value>Searching</value></data>
   <data name="State_NoMatch" xml:space="preserve"><value>No match. Try again.</value></data>
   <data name="State_Error" xml:space="preserve"><value>Search failed.</value></data>
   <data name="Error_NoNetwork" xml:space="preserve"><value>Can't reach Google. Check your internet connection.</value></data>

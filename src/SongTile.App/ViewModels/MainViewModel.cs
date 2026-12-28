@@ -35,6 +35,8 @@ public sealed partial class MainViewModel : ObservableObject
 
     public bool IsBusy => _controller.IsBusy;
 
+    public bool IsIdle => !IsBusy;
+
     public bool IsEmpty => Songs.Count == 0;
 
     public string ListenLabel => Strings.Get(IsBusy ? "Cancel" : "Listen");
@@ -190,6 +192,7 @@ public sealed partial class MainViewModel : ObservableObject
     private void OnStateChanged()
     {
         OnPropertyChanged(nameof(IsBusy));
+        OnPropertyChanged(nameof(IsIdle));
         OnPropertyChanged(nameof(ListenLabel));
         OnPropertyChanged(nameof(Status));
         OnPropertyChanged(nameof(HasError));

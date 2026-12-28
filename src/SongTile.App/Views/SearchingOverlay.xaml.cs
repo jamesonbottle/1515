@@ -41,12 +41,12 @@ public sealed partial class SearchingOverlay : Window
         Place();
 
         AppWindow.Show(activateWindow: false);
-        Dots.Begin();
+        SearchingDots.IsRunning = true;
     }
 
     public void Hide()
     {
-        Dots.Stop();
+        SearchingDots.IsRunning = false;
         AppWindow.Hide();
     }
 

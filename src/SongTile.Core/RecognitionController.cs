@@ -98,7 +98,12 @@ public sealed class RecognitionController(
         catch (Exception ex)
         {
             await listen.CancelAsync();
-            if (_current != session) return;   // cancelled by the user
+            if (_current != session)
+            {
+                // Cancelled by the user, or already saved. Only the cancellation itself is expected.
+                if (ex is not OperationCanceledException) log.Warning(ex, "A search failed after it had ended");
+                return;
+            }
 
             var error = ex switch
             {

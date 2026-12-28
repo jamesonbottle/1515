@@ -1,5 +1,7 @@
 using System.Net;
 using Grpc.Core;
+using Serilog.Core;
+using Serilog.Events;
 using SongTile.Core.Audio;
 using SongTile.Core.Library;
 using SongTile.Core.Protocol;
@@ -254,4 +256,12 @@ internal sealed class SlowStore(ILibraryStore inner) : ILibraryStore
 
     public Task SaveSettingsAsync(AppSettings settings, CancellationToken cancellationToken) =>
         inner.SaveSettingsAsync(settings, cancellationToken);
+}
+
+/// <summary>Keeps what was logged.</summary>
+internal sealed class LogRecorder : ILogEventSink
+{
+    public List<LogEvent> Events { get; } = [];
+
+    public void Emit(LogEvent logEvent) => Events.Add(logEvent);
 }

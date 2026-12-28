@@ -17,7 +17,7 @@ from a short history.
 |---|----------|-------|------|--------|
 | H1 | High | `ArtworkCache.cs:37-41`, `RecognitionController.cs:127-128` | Cover download has no time limit, and the size limit is applied after downloading | **fixed** |
 | H2 | Medium | `RecognitionController.cs:120-122` | A search that finishes saving resets the state of a newer search | **fixed** |
-| H3 | Medium | `RecognitionController.cs:101` | Exceptions raised after the save are swallowed without a log line | open |
+| H3 | Medium | `RecognitionController.cs:101` | Exceptions raised after the save are swallowed without a log line | **fixed** |
 | H4 | Medium | `App.xaml.cs:51-55` | Every unhandled UI exception is marked handled and the app carries on | open |
 | H5 | Medium | `Autostart.cs:42-43` | Windows' answer to "enable at startup" is ignored, so the switch can show On while it is off | open |
 | H6 | Low | `RecognitionController.cs:82-83` | An exception is thrown to jump to the handler for a normal state, and logged as an error | open |

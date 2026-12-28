@@ -1,4 +1,5 @@
 using Serilog;
+using Serilog.Events;
 using SongTile.Core.Library;
 using SongTile.Core.Protocol;
 
@@ -130,6 +131,19 @@ public sealed class ControllerTests
         await second;
     }
 
+    [TestMethod]
+    public async Task FailureAfterSavingIsLogged()
+    {
+        var log = new LogRecorder();
+        await using var app = await App.CreateAsync(
+            (_, _) => Task.FromResult<RecognizedSong?>(Samples.Song("Found")), sink: log);
+        app.Controller.Matched += (_, _) => throw new InvalidOperationException("The handler failed");
+
+        await app.Controller.ListenAsync();
+
+        Assert.IsTrue(log.Events.Any(e => e.Level >= LogEventLevel.Warning && e.Exception is InvalidOperationException));
+    }
+
     private static async Task<RecognizedSong?> Never(Action sent, CancellationToken cancellationToken)
     {
         await Task.Delay(Timeout.Infinite, cancellationToken);
@@ -139,7 +153,7 @@ public sealed class ControllerTests
     private sealed class App : IAsyncDisposable
     {
         private readonly TempFolder _folder = new();
-        private readonly Serilog.Core.Logger _log = new LoggerConfiguration().CreateLogger();
+        private Serilog.Core.Logger? _log;
 
         public SqliteLibraryStore Store { get; private set; } = null!;
 
@@ -150,9 +164,13 @@ public sealed class ControllerTests
             FakePcmSource? source = null,
             bool configured = true,
             IArtworkCache? artwork = null,
-            Func<ILibraryStore, ILibraryStore>? wrapStore = null)
+            Func<ILibraryStore, ILibraryStore>? wrapStore = null,
+            LogRecorder? sink = null)
         {
             var app = new App();
+            var log = new LoggerConfiguration();
+            if (sink is not null) log.WriteTo.Sink(sink);
+            app._log = log.CreateLogger();
             app.Store = new SqliteLibraryStore(app._folder.File("library.db"));
             if (configured)
             {
@@ -178,7 +196,7 @@ public sealed class ControllerTests
         public async ValueTask DisposeAsync()
         {
             await Store.DisposeAsync();
-            _log.Dispose();
+            _log?.Dispose();
             _folder.Dispose();
         }
     }

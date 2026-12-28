@@ -47,7 +47,7 @@
                  Message="{x:Bind ViewModel.Notice, Mode=OneWay}" />
 
         <TextBlock Grid.Row="3" x:Uid="LibraryEmpty" Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay}"
-                   HorizontalAlignment="Left" VerticalAlignment="Top" TextWrapping="Wrap"
+                   HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap"
                    FontSize="{StaticResource BodyFontSize}" />
 
         <ListView Grid.Row="3" x:Uid="Library" SelectionMode="Single" Margin="{StaticResource SongListMargin}"

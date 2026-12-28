@@ -18,18 +18,18 @@ from a short history.
 | H1 | High | `ArtworkCache.cs:37-41`, `RecognitionController.cs:127-128` | Cover download has no time limit, and the size limit is applied after downloading | **fixed** |
 | H2 | Medium | `RecognitionController.cs:120-122` | A search that finishes saving resets the state of a newer search | **fixed** |
 | H3 | Medium | `RecognitionController.cs:101` | Exceptions raised after the save are swallowed without a log line | **fixed** |
-| H4 | Medium | `App.xaml.cs:51-55` | Every unhandled UI exception is marked handled and the app carries on | open |
-| H5 | Medium | `Autostart.cs:42-43` | Windows' answer to "enable at startup" is ignored, so the switch can show On while it is off | open |
-| H6 | Low | `RecognitionController.cs:82-83` | An exception is thrown to jump to the handler for a normal state, and logged as an error | open |
-| H7 | Low | `PackageInfo.cs:10-19` | An exception is used to detect an unpackaged run | open |
-| H8 | Low | `Fakes.cs:50-56` | Empty `catch` hides a temp folder that can't be deleted | open |
-| H9 | Low | `ControllerTests.cs:120,122` | `null!` to get past nullable checks | open |
-| H10 | Low | `SongTile.Core.Tests.csproj:4-5` | `NoWarn` for CA1861 | open |
-| H11 | Low | `App.xaml.cs:184-185`, `SettingsViewModel.cs:141` | `Replace("{0}", ...)` instead of formatting the resource string | open |
-| H12 | Low | `ci.yml:49` | A 20 s sleep stands in for "the app has started" | open |
-| H13 | Low | `ArtworkCache.cs:53` | Core class writes to the global logger instead of an injected one | open |
-| H14 | Low | `AppSettings.cs:20-28` | A setting is stored inverted to avoid a database migration | open |
-| H15 | Low | `Directory.Packages.props` | Floating package versions: a build can change with no commit | open |
+| H4 | Medium | `App.xaml.cs:51-55` | Every unhandled UI exception is marked handled and the app carries on | **fixed** |
+| H5 | Medium | `Autostart.cs:42-43` | Windows' answer to "enable at startup" is ignored, so the switch can show On while it is off | **fixed** |
+| H6 | Low | `RecognitionController.cs:82-83` | An exception is thrown to jump to the handler for a normal state, and logged as an error | **fixed** |
+| H7 | Low | `PackageInfo.cs:10-19` | An exception is used to detect an unpackaged run | **fixed** |
+| H8 | Low | `Fakes.cs:50-56` | Empty `catch` hides a temp folder that can't be deleted | **fixed** |
+| H9 | Low | `ControllerTests.cs:120,122` | `null!` to get past nullable checks | **fixed** |
+| H10 | Low | `SongTile.Core.Tests.csproj:4-5` | `NoWarn` for CA1861 | **fixed** |
+| H11 | Low | `App.xaml.cs:184-185`, `SettingsViewModel.cs:141` | `Replace("{0}", ...)` instead of formatting the resource string | **fixed** |
+| H12 | Low | `ci.yml:49` | A 20 s sleep stands in for "the app has started" | **fixed** |
+| H13 | Low | `ArtworkCache.cs:53` | Core class writes to the global logger instead of an injected one | **fixed** |
+| H14 | Low | `AppSettings.cs:20-28` | A setting is stored inverted to avoid a database migration | **fixed** |
+| H15 | Low | `Directory.Packages.props` | Floating package versions: a build can change with no commit | **fixed** |
 
 ### H1. Cover download is unbounded
 The controller passes `CancellationToken.None` because "a cover gets its own limit from HttpClient". With
@@ -97,6 +97,16 @@ that it has started, CI waits for that line, and the 20 s "stays running" check 
 ### H15. Floating versions
 `8.*`, `2.*` and so on. **Added** in `f0b8d4e`. **Fix:** pin versions and let Dependabot, already configured, raise
 them. That changes how dependencies are updated.
+
+## Since the audit
+
+- H1's test didn't compile (CA2027), so CI failed on the first three fix commits. Fixed; CI runs from there on.
+- H5: the Settings page now shows what Windows will do, with a warning when it refuses. The stored setting keeps
+  what the user asked for. For an unpackaged run, only a failed registry write counts as a refusal.
+- H14: the database is now schema 3. An older build refuses to open it.
+- H15: versions are the ones CI resolved on 2026-12-28.
+- Not tried by hand: the autostart warning, the messages for a failed copy, delete or open, and the app ending on
+  an unexpected UI exception.
 
 ## Workarounds that look justified
 

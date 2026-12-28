@@ -3,7 +3,7 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace SongTile.Views;
 
-/// <summary>Three dots that appear one by one, after the text of something in progress.</summary>
+/// <summary>Five dots that appear one by one, after the text of something in progress.</summary>
 public sealed partial class AnimatedDots : UserControl
 {
     public static readonly DependencyProperty IsRunningProperty = DependencyProperty.Register(

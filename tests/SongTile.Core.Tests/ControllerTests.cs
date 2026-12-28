@@ -9,6 +9,8 @@ namespace SongTile.Core.Tests;
 public sealed class ControllerTests
 {
     private static readonly RecognitionTiming Quick = new(TimeSpan.FromMilliseconds(200), TimeSpan.FromSeconds(2));
+    private static readonly RecognitionState[] MatchStates =
+        [RecognitionState.Listening, RecognitionState.Searching, RecognitionState.Idle];
 
     [TestMethod]
     public async Task MatchIsSavedAndReported()
@@ -26,8 +28,7 @@ public sealed class ControllerTests
         await app.Controller.ListenAsync();
 
         Assert.AreEqual("Found", matched!.Title);
-        CollectionAssert.AreEqual(
-            new[] { RecognitionState.Listening, RecognitionState.Searching, RecognitionState.Idle }, states);
+        CollectionAssert.AreEqual(MatchStates, states);
         Assert.HasCount(1, await app.Store.GetSongsAsync(CancellationToken.None));
     }
 

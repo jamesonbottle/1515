@@ -8,6 +8,7 @@ namespace SongTile.Core.Tests;
 public sealed class LibraryTests
 {
     private static readonly DateTime Start = new(2026, 12, 1, 0, 0, 0, DateTimeKind.Utc);
+    private static readonly string[] NewestFirst = ["One", "Two"];
     private static CancellationToken None => CancellationToken.None;
 
     [TestMethod]
@@ -21,7 +22,7 @@ public sealed class LibraryTests
         await store.SaveMatchAsync(Samples.Song("One", trackId: 1), Start.AddMinutes(2), None);
 
         var songs = await store.GetSongsAsync(None);
-        CollectionAssert.AreEqual(new[] { "One", "Two" }, songs.Select(s => s.Title).ToArray());
+        CollectionAssert.AreEqual(NewestFirst, songs.Select(s => s.Title).ToArray());
     }
 
     [TestMethod]

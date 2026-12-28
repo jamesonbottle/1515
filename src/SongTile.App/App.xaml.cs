@@ -149,7 +149,7 @@ public partial class App : Application
         // As in KeePassXC: a minimized window leaves the taskbar and waits in the tray.
         window.WindowStateChanged += (_, state) =>
         {
-            if (state == WindowState.Minimized && settings.Current.MinimizeToTray) window.AppWindow.Hide();
+            if (state == WindowState.Minimized && settings.Current.MinimizeToTray) _ = window.HideOnceMinimizedAsync();
         };
 
         Get<OverlayService>().Attach(controller);

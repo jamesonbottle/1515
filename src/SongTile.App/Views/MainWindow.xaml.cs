@@ -11,6 +11,8 @@ namespace SongTile.Views;
 
 public sealed partial class MainWindow : WindowEx
 {
+    private static readonly TimeSpan MinimizeAnimation = TimeSpan.FromMilliseconds(300);
+
     public MainWindow()
     {
         InitializeComponent();
@@ -55,7 +57,14 @@ public sealed partial class MainWindow : WindowEx
     public void HideToTray()
     {
         this.Minimize();
-        AppWindow.Hide();
+        _ = HideOnceMinimizedAsync();
+    }
+
+    /// <summary>Hides the minimized window after its animation; hiding at once would cut that off.</summary>
+    public async Task HideOnceMinimizedAsync()
+    {
+        await Task.Delay(MinimizeAnimation);
+        if (WindowState == WindowState.Minimized) AppWindow.Hide();   // not if reopened meanwhile
     }
 
     private void UpdateTitleBarIcon() => AppTitleBar.IconSource =

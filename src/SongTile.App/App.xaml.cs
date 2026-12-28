@@ -179,7 +179,9 @@ public partial class App : Application
 
         var needsSetup = CredentialValidator.Validate(settings.Current.Credentials).Count > 0;
         if (needsSetup) window.ShowSettings();
-        if (needsSetup || !settings.Current.StartHidden) window.ShowToUser();
+        // Start hidden only counts while Start with Windows is on; Settings greys it out otherwise.
+        var startHidden = settings.Current is { Autostart: true, StartHidden: true };
+        if (needsSetup || !startHidden) window.ShowToUser();
         else if (shortcutTaken) notifications.ShowText(ShortcutTakenText(settings.Current.Hotkey));
         Log.Information("Started");   // CI waits for this line
     }

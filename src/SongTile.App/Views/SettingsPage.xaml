@@ -77,7 +77,8 @@
                 <InfoBar x:Uid="SettingsAutostartRefused" Severity="Warning" IsClosable="False"
                          Visibility="{x:Bind ViewModel.AutostartRefused, Mode=OneWay}"
                          IsOpen="{x:Bind ViewModel.AutostartRefused, Mode=OneWay}" />
-                <toolkit:SettingsCard x:Uid="SettingsStartHidden">
+                <toolkit:SettingsCard x:Uid="SettingsStartHidden"
+                                      IsEnabled="{x:Bind ViewModel.Autostart, Mode=OneWay}">
                     <ToggleSwitch x:Uid="SettingsStartHiddenSwitch"
                                   IsOn="{x:Bind ViewModel.StartHidden, Mode=TwoWay}" />
                 </toolkit:SettingsCard>

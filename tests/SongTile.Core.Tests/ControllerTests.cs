@@ -100,11 +100,13 @@ public sealed class ControllerTests
     [TestMethod]
     public async Task IncompleteSettingsNeverStartACapture()
     {
-        await using var app = await App.CreateAsync(Never, configured: false);
+        var log = new LogRecorder();
+        await using var app = await App.CreateAsync(Never, configured: false, sink: log);
 
         await app.Controller.ListenAsync();
 
         Assert.AreEqual(RecognitionError.MissingCredentials, app.Controller.Error);
+        Assert.IsFalse(log.Events.Any(e => e.Level >= LogEventLevel.Warning));
     }
 
     [TestMethod]

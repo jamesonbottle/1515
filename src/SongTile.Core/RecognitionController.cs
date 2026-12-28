@@ -80,7 +80,12 @@ public sealed class RecognitionController(
             var settings = await store.GetSettingsAsync(session.Token);
             var credentials = CredentialValidator.Normalize(settings.Credentials);
             if (CredentialValidator.Validate(credentials).Count > 0)
-                throw new RecognitionException(RecognitionError.MissingCredentials, "Settings are incomplete.");
+            {
+                // Normal on a first run, so not logged as a failure.
+                log.Information("Settings are incomplete");
+                if (_current == session) Set(RecognitionState.Error, RecognitionError.MissingCredentials);
+                return;
+            }
 
             var stop = listen.Token;
             var audio = OggOpusPipeline.EncodeAsync(await Task.Run(() => source.Open(stop), stop));

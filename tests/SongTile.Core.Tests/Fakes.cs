@@ -1,3 +1,4 @@
+using System.Net;
 using Grpc.Core;
 using SongTile.Core.Audio;
 using SongTile.Core.Library;
@@ -182,5 +183,44 @@ internal sealed class FakeHttp(Func<HttpResponseMessage> respond) : HttpMessageH
     {
         Calls++;
         return Task.FromResult(respond());
+    }
+}
+
+/// <summary>A response body that never arrives, after the headers have.</summary>
+internal sealed class StalledContent : HttpContent
+{
+    protected override Task SerializeToStreamAsync(Stream stream, TransportContext? context) =>
+        SerializeToStreamAsync(stream, context, CancellationToken.None);
+
+    protected override Task SerializeToStreamAsync(
+        Stream stream, TransportContext? context, CancellationToken cancellationToken) =>
+        Task.Delay(Timeout.Infinite, cancellationToken);
+
+    protected override bool TryComputeLength(out long length)
+    {
+        length = 0;
+        return false;
+    }
+}
+
+/// <summary>A large body of unstated length, counting how much of it was taken.</summary>
+internal sealed class UnsizedContent(int megabytes) : HttpContent
+{
+    public long Written { get; private set; }
+
+    protected override async Task SerializeToStreamAsync(Stream stream, TransportContext? context)
+    {
+        var block = new byte[1024 * 1024];
+        for (var i = 0; i < megabytes; i++)
+        {
+            await stream.WriteAsync(block);
+            Written += block.Length;
+        }
+    }
+
+    protected override bool TryComputeLength(out long length)
+    {
+        length = 0;
+        return false;
     }
 }

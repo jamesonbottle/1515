@@ -124,7 +124,7 @@ public sealed class RecognitionController(
 
         try
         {
-            // The session's 20 s is for the search; a cover gets its own limit from HttpClient.
+            // The session's 20 s is for the search; the artwork cache limits how long a cover may take.
             var file = await artwork.GetAsync(song.ArtworkUrl, CancellationToken.None);
             if (file is not null && file != song.ArtworkFile)
             {

@@ -17,6 +17,9 @@ public sealed class ArtworkCache(HttpClient http, string folder) : IArtworkCache
     // Windows notifications only take these, and go by the file's extension.
     private static readonly string[] ImageExtensions = [".jpg", ".png", ".gif"];
 
+    /// <summary>How long a cover may take, headers and body together.</summary>
+    public TimeSpan DownloadTimeout { get; init; } = TimeSpan.FromSeconds(30);
+
     public async Task<string?> GetAsync(string? url, CancellationToken cancellationToken)
     {
         if (!Uri.TryCreate(url, UriKind.Absolute, out var uri)
@@ -34,16 +37,23 @@ public sealed class ArtworkCache(HttpClient http, string folder) : IArtworkCache
 
         try
         {
-            using var response = await http.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
-            if (!response.IsSuccessStatusCode || response.Content.Headers.ContentLength > MaxBytes) return null;
+            // HttpClient's and the resilience handler's timeouts end when the headers arrive, so the
+            // deadline for the whole download is set here.
+            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            deadline.CancelAfter(DownloadTimeout);
 
-            var bytes = await response.Content.ReadAsByteArrayAsync(cancellationToken);
-            if (bytes.LongLength is 0 or > MaxBytes) return null;
+            using var response = await http.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, deadline.Token);
+            if (!response.IsSuccessStatusCode) return null;
+
+            // Stops reading at the limit, whether or not the server says how long the body is.
+            await response.Content.LoadIntoBufferAsync(MaxBytes, deadline.Token);
+            var bytes = await response.Content.ReadAsByteArrayAsync(deadline.Token);
+            if (bytes.Length == 0) return null;
 
             Directory.CreateDirectory(folder);
             var file = path + ExtensionFor(bytes);
             var temporary = file + ".tmp";
-            await File.WriteAllBytesAsync(temporary, bytes, cancellationToken);
+            await File.WriteAllBytesAsync(temporary, bytes, deadline.Token);
             File.Move(temporary, file, overwrite: true);
             return file;
         }

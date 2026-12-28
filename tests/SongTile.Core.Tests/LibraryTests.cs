@@ -129,6 +129,34 @@ public sealed class LibraryTests
     }
 
     [TestMethod]
+    public async Task ArtworkThatStallsIsGivenUp()
+    {
+        using var folder = new TempFolder();
+        using var handler = new FakeHttp(() => new(HttpStatusCode.OK) { Content = new StalledContent() });
+        using var http = new HttpClient(handler);
+        var cache = new ArtworkCache(http, folder.File("art")) { DownloadTimeout = TimeSpan.FromMilliseconds(200) };
+
+        var download = cache.GetAsync("https://example.invalid/cover", None);
+
+        var first = await Task.WhenAny(download, Task.Delay(TimeSpan.FromSeconds(10)));
+        Assert.AreSame(download, first, "Still downloading.");
+        Assert.IsNull(await download);
+    }
+
+    [TestMethod]
+    public async Task OversizedArtworkStopsBeingReadAtTheLimit()
+    {
+        using var folder = new TempFolder();
+        using var body = new UnsizedContent(megabytes: 50);
+        using var handler = new FakeHttp(() => new(HttpStatusCode.OK) { Content = body });
+        using var http = new HttpClient(handler);
+        var cache = new ArtworkCache(http, folder.File("art"));
+
+        Assert.IsNull(await cache.GetAsync("https://example.invalid/cover", None));
+        Assert.IsLessThanOrEqualTo(10 * 1024 * 1024, body.Written);
+    }
+
+    [TestMethod]
     public void YouTubeLinkNeedsAnId()
     {
         Assert.IsNull(YouTubeLink.For(null));

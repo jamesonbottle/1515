@@ -15,7 +15,7 @@ from a short history.
 
 | # | Severity | Where | What | Status |
 |---|----------|-------|------|--------|
-| H1 | High | `ArtworkCache.cs:37-41`, `RecognitionController.cs:127-128` | Cover download has no time limit, and the size limit is applied after downloading | open |
+| H1 | High | `ArtworkCache.cs:37-41`, `RecognitionController.cs:127-128` | Cover download has no time limit, and the size limit is applied after downloading | **fixed** |
 | H2 | Medium | `RecognitionController.cs:120-122` | A search that finishes saving resets the state of a newer search | open |
 | H3 | Medium | `RecognitionController.cs:101` | Exceptions raised after the save are swallowed without a log line | open |
 | H4 | Medium | `App.xaml.cs:51-55` | Every unhandled UI exception is marked handled and the app carries on | open |

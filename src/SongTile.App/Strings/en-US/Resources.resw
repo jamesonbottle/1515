@@ -24,6 +24,9 @@
   <data name="ActionCopy.Content" xml:space="preserve"><value>Copy</value></data>
   <data name="ActionDelete.Content" xml:space="preserve"><value>Delete</value></data>
   <data name="NoYouTubePage" xml:space="preserve"><value>“{0}” was recognized, but it has no YouTube page.</value></data>
+  <data name="OpenFailed" xml:space="preserve"><value>YouTube couldn’t be opened.</value></data>
+  <data name="CopyFailed" xml:space="preserve"><value>The song couldn’t be copied. Try again.</value></data>
+  <data name="DeleteFailed" xml:space="preserve"><value>The song couldn’t be deleted.</value></data>
   <data name="LibraryEmpty.Text" xml:space="preserve"><value>Songs you recognize appear here.</value></data>
   <data name="Library.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Recognized songs</value></data>
   <data name="ShortcutTaken" xml:space="preserve"><value>The {0} shortcut is already used by another program.</value></data>

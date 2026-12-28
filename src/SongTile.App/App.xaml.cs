@@ -48,10 +48,11 @@ public partial class App : Application
                 formatProvider: CultureInfo.InvariantCulture)
             .CreateLogger();
 
+        // Logged, not handled: after an unexpected failure the app's state is unknown, so it ends.
         UnhandledException += (_, e) =>
         {
-            Log.Error(e.Exception, "Unhandled UI exception");
-            e.Handled = true;
+            Log.Fatal(e.Exception, "Unhandled UI exception");
+            Log.CloseAndFlush();
         };
         AppDomain.CurrentDomain.UnhandledException += (_, e) =>
         {

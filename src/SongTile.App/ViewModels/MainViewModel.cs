@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.Runtime.InteropServices;
 using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -8,6 +9,7 @@ using SongTile.Core;
 using SongTile.Core.Library;
 using SongTile.Core.Protocol;
 using SongTile.Services;
+using SQLite;
 
 namespace SongTile.ViewModels;
 
@@ -93,22 +95,49 @@ public sealed partial class MainViewModel : ObservableObject
     private async Task OpenOnYouTubeAsync(SongViewModel? song)
     {
         if ((song ?? SelectedSong) is not { } target) return;
-        if (YouTubeLink.For(target.YoutubeId) is { } link) await _shell.OpenAsync(link);
-        else Show(string.Format(CultureInfo.CurrentCulture, NoYouTubePage, target.Title));
+        if (YouTubeLink.For(target.YoutubeId) is not { } link)
+        {
+            Show(string.Format(CultureInfo.CurrentCulture, NoYouTubePage, target.Title));
+            return;
+        }
+
+        try
+        {
+            await _shell.OpenAsync(link);
+        }
+        catch (COMException ex)
+        {
+            Fail(ex, "OpenFailed");
+        }
     }
 
     [RelayCommand]
     private void Copy(SongViewModel? song)
     {
-        if ((song ?? SelectedSong) is { } target) _shell.Copy($"{target.Artist} - {target.Title}");
+        if ((song ?? SelectedSong) is not { } target) return;
+        try
+        {
+            _shell.Copy($"{target.Artist} - {target.Title}");
+        }
+        catch (COMException ex)   // for example, another program is holding the clipboard
+        {
+            Fail(ex, "CopyFailed");
+        }
     }
 
     [RelayCommand]
     private async Task DeleteAsync(SongViewModel? song, CancellationToken cancellationToken)
     {
         if ((song ?? SelectedSong) is not { } target) return;
-        await _store.DeleteSongAsync(target.Id, cancellationToken);
-        await LoadAsync(cancellationToken);
+        try
+        {
+            await _store.DeleteSongAsync(target.Id, cancellationToken);
+            await LoadAsync(cancellationToken);
+        }
+        catch (Exception ex) when (ex is SQLiteException or IOException or UnauthorizedAccessException)
+        {
+            Fail(ex, "DeleteFailed");
+        }
     }
 
     private async Task ReloadAsync()
@@ -151,6 +180,12 @@ public sealed partial class MainViewModel : ObservableObject
 
             row.Update(song);
         }
+    }
+
+    private void Fail(Exception exception, string textName)
+    {
+        Log.Warning(exception, "A song action failed: {Action}", textName);
+        Show(Strings.Get(textName));
     }
 
     private void Show(string notice)

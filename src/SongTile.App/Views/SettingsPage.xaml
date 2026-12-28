@@ -70,10 +70,6 @@
                     <ToggleSwitch x:Uid="SettingsMinimizeToTraySwitch"
                                   IsOn="{x:Bind ViewModel.MinimizeToTray, Mode=TwoWay}" />
                 </toolkit:SettingsCard>
-                <toolkit:SettingsCard x:Uid="SettingsStartHidden">
-                    <ToggleSwitch x:Uid="SettingsStartHiddenSwitch"
-                                  IsOn="{x:Bind ViewModel.StartHidden, Mode=TwoWay}" />
-                </toolkit:SettingsCard>
                 <toolkit:SettingsCard x:Uid="SettingsAutostart">
                     <ToggleSwitch x:Uid="SettingsAutostartSwitch"
                                   IsOn="{x:Bind ViewModel.Autostart, Mode=TwoWay}" />
@@ -81,6 +77,10 @@
                 <InfoBar x:Uid="SettingsAutostartRefused" Severity="Warning" IsClosable="False"
                          Visibility="{x:Bind ViewModel.AutostartRefused, Mode=OneWay}"
                          IsOpen="{x:Bind ViewModel.AutostartRefused, Mode=OneWay}" />
+                <toolkit:SettingsCard x:Uid="SettingsStartHidden">
+                    <ToggleSwitch x:Uid="SettingsStartHiddenSwitch"
+                                  IsOn="{x:Bind ViewModel.StartHidden, Mode=TwoWay}" />
+                </toolkit:SettingsCard>
             </StackPanel>
         </StackPanel>
     </ScrollViewer>

@@ -6,7 +6,7 @@ namespace SongTile.Core.Library;
 /// <summary>Songs and settings in one SQLite file. The calls are serialised.</summary>
 public sealed class SqliteLibraryStore : ILibraryStore, IAsyncDisposable
 {
-    public const int SchemaVersion = 2;   // 2 added the shortcut
+    public const int SchemaVersion = 3;   // 2 added the shortcut; 3 stores MinimizeToTray
 
     private readonly string _path;
     private readonly SemaphoreSlim _gate = new(1, 1);
@@ -93,6 +93,17 @@ public sealed class SqliteLibraryStore : ILibraryStore, IAsyncDisposable
         }
     }
 
+    // Version 2 stored the opposite, as KeepMinimizedOnTaskbar. A database from before that has neither
+    // and gets the default. The old column is left behind, unused.
+    private static async Task MigrateMinimizeToTrayAsync(SQLiteAsyncConnection db)
+    {
+        var columns = await db.GetTableInfoAsync("Settings");
+        var value = columns.Exists(c => c.Name == "KeepMinimizedOnTaskbar")
+            ? "COALESCE(KeepMinimizedOnTaskbar, 0) = 0"
+            : "1";
+        await db.ExecuteAsync($"UPDATE Settings SET MinimizeToTray = {value}");
+    }
+
     private async Task<SQLiteAsyncConnection> OpenAsync()
     {
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(_path))!);
@@ -106,6 +117,7 @@ public sealed class SqliteLibraryStore : ILibraryStore, IAsyncDisposable
 
             await db.CreateTableAsync<Song>();
             await db.CreateTableAsync<AppSettings>();
+            if (version < 3) await MigrateMinimizeToTrayAsync(db);
             await db.ExecuteAsync($"PRAGMA user_version = {SchemaVersion}");
             return db;
         }

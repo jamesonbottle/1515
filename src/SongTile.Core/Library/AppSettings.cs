@@ -17,15 +17,7 @@ public sealed class AppSettings
 
     public bool CloseToTray { get; set; } = true;
 
-    // Stored the other way round, so that a database from before this setting gets the default: to the tray.
-    public bool KeepMinimizedOnTaskbar { get; set; }
-
-    [Ignore]
-    public bool MinimizeToTray
-    {
-        get => !KeepMinimizedOnTaskbar;
-        set => KeepMinimizedOnTaskbar = !value;
-    }
+    public bool MinimizeToTray { get; set; } = true;
 
     public bool StartHidden { get; set; }
     public bool Autostart { get; set; }

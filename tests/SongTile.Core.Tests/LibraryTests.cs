@@ -70,6 +70,29 @@ public sealed class LibraryTests
     }
 
     [TestMethod]
+    [DataRow(null, true)]
+    [DataRow(0, true)]
+    [DataRow(1, false)]
+    public async Task MigratesTheMinimizeSetting(int? keptOnTaskbar, bool expected)
+    {
+        using var folder = new TempFolder();
+        var path = folder.File("library.db");
+        var db = new SQLiteAsyncConnection(path);
+        var column = keptOnTaskbar is null ? "" : ", KeepMinimizedOnTaskbar integer";
+        await db.ExecuteAsync($"CREATE TABLE Settings (Id integer primary key not null, ApiKey varchar{column})");
+        await db.ExecuteAsync("INSERT INTO Settings (Id, ApiKey) VALUES (1, 'test-key')");
+        if (keptOnTaskbar is { } kept) await db.ExecuteAsync("UPDATE Settings SET KeepMinimizedOnTaskbar = ?", kept);
+        await db.ExecuteAsync("PRAGMA user_version = 2");
+        await db.CloseAsync();
+
+        await using var store = new SqliteLibraryStore(path);
+        var settings = await store.GetSettingsAsync(None);
+
+        Assert.AreEqual(expected, settings.MinimizeToTray);
+        Assert.AreEqual("test-key", settings.ApiKey);
+    }
+
+    [TestMethod]
     public async Task RefusesANewerSchema()
     {
         using var folder = new TempFolder();

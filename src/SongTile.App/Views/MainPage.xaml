@@ -22,14 +22,15 @@
                        FontSize="{StaticResource BodyFontSize}"
                        Text="{x:Bind ViewModel.Status, Mode=OneWay}" />
             <Button Grid.Column="1" Command="{x:Bind ViewModel.ListenCommand}"
-                    Style="{StaticResource AccentButtonStyle}"
+                    Style="{StaticResource AccentButtonStyle}" MinWidth="{StaticResource ListenButtonMinWidth}"
                     AutomationProperties.Name="{x:Bind ViewModel.ListenLabel, Mode=OneWay}">
                 <Button.KeyboardAccelerators>
                     <KeyboardAccelerator Modifiers="Control" Key="L" />
                 </Button.KeyboardAccelerators>
                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource IconSpacing}">
-                    <FontIcon Glyph="{x:Bind ViewModel.ListenGlyph, Mode=OneWay}"
-                              FontSize="{StaticResource ListenGlyphSize}" />
+                    <!-- Only "Cancel" has an icon: stop. -->
+                    <FontIcon Glyph="&#xE71A;" FontSize="{StaticResource ListenGlyphSize}"
+                              Visibility="{x:Bind ViewModel.IsBusy, Mode=OneWay}" />
                     <TextBlock Text="{x:Bind ViewModel.ListenLabel, Mode=OneWay}"
                                FontSize="{StaticResource BodyFontSize}" />
                 </StackPanel>

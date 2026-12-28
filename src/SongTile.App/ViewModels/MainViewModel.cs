@@ -13,9 +13,6 @@ namespace SongTile.ViewModels;
 
 public sealed partial class MainViewModel : ObservableObject
 {
-    private const string ListenIcon = "\uE8D6";   // music note
-    private const string CancelIcon = "\uE71A";   // stop
-
     private static CompositeFormat? s_noYouTubePage;
 
     private readonly RecognitionController _controller;
@@ -43,8 +40,6 @@ public sealed partial class MainViewModel : ObservableObject
     public bool IsEmpty => Songs.Count == 0;
 
     public string ListenLabel => Strings.Get(IsBusy ? "Cancel" : "Listen");
-
-    public string ListenGlyph => IsBusy ? CancelIcon : ListenIcon;
 
     public string Status => Strings.Get($"State_{_controller.State}");
 
@@ -168,7 +163,6 @@ public sealed partial class MainViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(IsBusy));
         OnPropertyChanged(nameof(ListenLabel));
-        OnPropertyChanged(nameof(ListenGlyph));
         OnPropertyChanged(nameof(Status));
         OnPropertyChanged(nameof(HasError));
         OnPropertyChanged(nameof(ErrorMessage));

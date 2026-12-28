@@ -183,7 +183,7 @@ public partial class App : Application
     }
 
     private static string ShortcutTakenText(Hotkey hotkey) =>
-        Strings.Get("ShortcutTaken").Replace("{0}", HotkeyNames.For(hotkey), StringComparison.Ordinal);
+        Strings.Format("ShortcutTaken", HotkeyNames.For(hotkey));
 
     private async Task QuitAsync()
     {

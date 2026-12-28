@@ -152,7 +152,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         IsRecording = false;
         HotkeyError = changed
             ? ""
-            : Strings.Get("ShortcutTaken").Replace("{0}", HotkeyNames.For(hotkey), StringComparison.Ordinal);
+            : Strings.Format("ShortcutTaken", HotkeyNames.For(hotkey));
         if (!changed) return;
         await TrySaveAsync(s => s.Hotkey = hotkey, CancellationToken.None);
         OnPropertyChanged(nameof(HotkeyText));

@@ -1,7 +1,5 @@
 using System.Collections.ObjectModel;
-using System.Globalization;
 using System.Runtime.InteropServices;
-using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Serilog;
@@ -15,8 +13,6 @@ namespace SongTile.ViewModels;
 
 public sealed partial class MainViewModel : ObservableObject
 {
-    private static CompositeFormat? s_noYouTubePage;
-
     private readonly RecognitionController _controller;
     private readonly ILibraryStore _store;
     private readonly IShell _shell;
@@ -67,9 +63,6 @@ public sealed partial class MainViewModel : ObservableObject
         set => SetProperty(ref _selectedSong, value);
     }
 
-    private static CompositeFormat NoYouTubePage =>
-        s_noYouTubePage ??= CompositeFormat.Parse(Strings.Get("NoYouTubePage"));
-
     public async Task LoadAsync(CancellationToken cancellationToken)
     {
         var songs = await _store.GetSongsAsync(cancellationToken);
@@ -97,7 +90,7 @@ public sealed partial class MainViewModel : ObservableObject
         if ((song ?? SelectedSong) is not { } target) return;
         if (YouTubeLink.For(target.YoutubeId) is not { } link)
         {
-            Show(string.Format(CultureInfo.CurrentCulture, NoYouTubePage, target.Title));
+            Show(Strings.Format("NoYouTubePage", target.Title));
             return;
         }
 

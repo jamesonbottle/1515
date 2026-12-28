@@ -48,16 +48,8 @@ internal sealed class TempFolder : IDisposable
 
     public string File(string name) => System.IO.Path.Combine(Path, name);
 
-    public void Dispose()
-    {
-        try
-        {
-            Directory.Delete(Path, recursive: true);
-        }
-        catch (IOException)
-        {
-        }
-    }
+    // Fails the test if something still holds a file open.
+    public void Dispose() => Directory.Delete(Path, recursive: true);
 }
 
 /// <summary>Stands in for Google, so tests never leave the machine.</summary>

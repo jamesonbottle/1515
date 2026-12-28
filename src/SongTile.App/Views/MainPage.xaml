@@ -17,7 +17,7 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <TextBlock VerticalAlignment="Top" Margin="{StaticResource StatusMargin}"
+            <TextBlock VerticalAlignment="Top"
                        TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
                        FontSize="{StaticResource BodyFontSize}"
                        Text="{x:Bind ViewModel.Status, Mode=OneWay}" />
@@ -47,7 +47,7 @@
                  Message="{x:Bind ViewModel.Notice, Mode=OneWay}" />
 
         <TextBlock Grid.Row="3" x:Uid="LibraryEmpty" Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay}"
-                   HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap"
+                   HorizontalAlignment="Left" VerticalAlignment="Top" TextWrapping="Wrap"
                    FontSize="{StaticResource BodyFontSize}" />
 
         <ListView Grid.Row="3" x:Uid="Library" SelectionMode="Single" Margin="{StaticResource SongListMargin}"

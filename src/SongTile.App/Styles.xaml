@@ -25,15 +25,12 @@
     <Thickness x:Key="SectionHeadingMargin">0,12,0,0</Thickness>
     <!-- The highlight is drawn 4,2 inside the item, so this shows as 12 on every side. -->
     <Thickness x:Key="SongCardPadding">16,14</Thickness>
-    <!-- ListView insets each highlight by 4; margin and padding together put the cards level with the
-         heading and button, and the scroll bar outside them, in the page's right padding. -->
-    <Thickness x:Key="SongListMargin">-4,0,-16,0</Thickness>
+    <!-- The card padding (16) takes up the page's left padding, so the artwork starts on the page's left edge,
+         with the highlight around it in the margin. On the right, the highlight stays level with the button
+         and the scroll bar sits outside it, in the page's padding. -->
+    <Thickness x:Key="SongListMargin">-16,0,-16,0</Thickness>
     <Thickness x:Key="SongListPadding">0,0,12,0</Thickness>
     <x:Double x:Key="ArtworkSize">96</x:Double>
-    <!-- How far the artwork sits inside its card's highlight; Home's heading and status line up with it. -->
-    <Thickness x:Key="ArtworkInset">12,0,0,0</Thickness>
-    <!-- As if the status had a link's highlight (4 padding, 1 border) starting at the Listen button's top. -->
-    <Thickness x:Key="StatusMargin">12,5,0,0</Thickness>
     <Thickness x:Key="SubtitleMargin">0</Thickness>
     <!-- The highlight alone marks the selected song. -->
     <x:Boolean x:Key="ListViewItemSelectionIndicatorVisualEnabled">False</x:Boolean>

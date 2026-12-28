@@ -1,4 +1,5 @@
 using System.Net;
+using Serilog.Core;
 using SongTile.Core.Library;
 using SQLite;
 
@@ -87,7 +88,7 @@ public sealed class LibraryTests
         using var folder = new TempFolder();
         using var handler = new FakeHttp(() => new(HttpStatusCode.OK) { Content = new ByteArrayContent([1, 2, 3]) });
         using var http = new HttpClient(handler);
-        var cache = new ArtworkCache(http, folder.File("art"));
+        var cache = new ArtworkCache(http, folder.File("art"), Logger.None);
 
         var first = await cache.GetAsync("https://example.invalid/cover", None);
         var second = await cache.GetAsync("https://example.invalid/cover", None);
@@ -106,7 +107,7 @@ public sealed class LibraryTests
         using var folder = new TempFolder();
         using var handler = new FakeHttp(() => new(HttpStatusCode.OK) { Content = new ByteArrayContent(bytes) });
         using var http = new HttpClient(handler);
-        var cache = new ArtworkCache(http, folder.File("art"));
+        var cache = new ArtworkCache(http, folder.File("art"), Logger.None);
 
         var first = await cache.GetAsync("https://example.invalid/cover", None);
         var second = await cache.GetAsync("https://example.invalid/cover", None);
@@ -122,7 +123,7 @@ public sealed class LibraryTests
         using var folder = new TempFolder();
         using var handler = new FakeHttp(() => new(HttpStatusCode.NotFound));
         using var http = new HttpClient(handler);
-        var cache = new ArtworkCache(http, folder.File("art"));
+        var cache = new ArtworkCache(http, folder.File("art"), Logger.None);
 
         Assert.IsNull(await cache.GetAsync("https://example.invalid/cover", None));
         Assert.IsNull(await cache.GetAsync("file:///c:/secret", None));
@@ -135,7 +136,7 @@ public sealed class LibraryTests
         using var folder = new TempFolder();
         using var handler = new FakeHttp(() => new(HttpStatusCode.OK) { Content = new StalledContent() });
         using var http = new HttpClient(handler);
-        var cache = new ArtworkCache(http, folder.File("art")) { DownloadTimeout = TimeSpan.FromMilliseconds(200) };
+        var cache = new ArtworkCache(http, folder.File("art"), Logger.None) { DownloadTimeout = TimeSpan.FromMilliseconds(200) };
 
         var download = cache.GetAsync("https://example.invalid/cover", None);
 
@@ -150,7 +151,7 @@ public sealed class LibraryTests
         using var body = new UnsizedContent(megabytes: 50);
         using var handler = new FakeHttp(() => new(HttpStatusCode.OK) { Content = body });
         using var http = new HttpClient(handler);
-        var cache = new ArtworkCache(http, folder.File("art"));
+        var cache = new ArtworkCache(http, folder.File("art"), Logger.None);
 
         Assert.IsNull(await cache.GetAsync("https://example.invalid/cover", None));
         Assert.IsLessThanOrEqualTo(10 * 1024 * 1024, body.Written);

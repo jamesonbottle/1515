@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using Serilog;
 
 namespace SongTile.Core.Library;
 
@@ -9,7 +10,7 @@ public interface IArtworkCache
     Task<string?> GetAsync(string? url, CancellationToken cancellationToken);
 }
 
-public sealed class ArtworkCache(HttpClient http, string folder) : IArtworkCache
+public sealed class ArtworkCache(HttpClient http, string folder, ILogger log) : IArtworkCache
 {
     private const long MaxBytes = 10 * 1024 * 1024;
     private const string UnknownExtension = ".img";
@@ -60,7 +61,7 @@ public sealed class ArtworkCache(HttpClient http, string folder) : IArtworkCache
         catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
         {
             // A missing cover is shown as a placeholder, whatever the reason.
-            Serilog.Log.Warning(ex, "Couldn't fetch artwork");
+            log.Warning(ex, "Couldn't fetch artwork");
             return null;
         }
     }

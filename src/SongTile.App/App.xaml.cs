@@ -107,7 +107,8 @@ public partial class App : Application
         services.AddSingleton<ILibraryStore>(_ => new SqliteLibraryStore(Path.Combine(DataFolder, DatabaseFile)));
         services.AddSingleton<IArtworkCache>(p => new ArtworkCache(
             p.GetRequiredService<IHttpClientFactory>().CreateClient(ArtworkClient),
-            Path.Combine(DataFolder, ArtworkFolder)));
+            Path.Combine(DataFolder, ArtworkFolder),
+            p.GetRequiredService<ILogger>()));
         services.AddSingleton(RecognitionTiming.Default);
         services.AddSingleton<RecognitionController>();
         services.AddSingleton<SettingsService>();

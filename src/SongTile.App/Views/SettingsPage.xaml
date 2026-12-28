@@ -48,7 +48,7 @@
             <TextBlock x:Uid="SettingsAppHeading" Style="{StaticResource BodyStrongTextBlockStyle}"
                        Margin="{StaticResource SectionHeadingMargin}" />
 
-            <StackPanel Spacing="{StaticResource CardSpacing}">
+            <StackPanel Spacing="{StaticResource CardSpacing}" Margin="{StaticResource LinkTextInset}">
                 <toolkit:SettingsCard x:Uid="SettingsHotkey">
                     <StackPanel Orientation="Horizontal" Spacing="{StaticResource IconSpacing}">
                         <Button x:Name="HotkeyButton" Command="{x:Bind ViewModel.RecordHotkeyCommand}"

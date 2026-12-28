@@ -138,9 +138,8 @@ public sealed class LibraryTests
 
         var download = cache.GetAsync("https://example.invalid/cover", None);
 
-        var first = await Task.WhenAny(download, Task.Delay(TimeSpan.FromSeconds(10)));
-        Assert.AreSame(download, first, "Still downloading.");
-        Assert.IsNull(await download);
+        // Throws if it is still downloading.
+        Assert.IsNull(await download.WaitAsync(TimeSpan.FromSeconds(10)));
     }
 
     [TestMethod]

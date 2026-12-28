@@ -46,8 +46,16 @@ jobs:
             Add-AppxPackage -Path SongTile-win-x64.msix -AllowUnsigned
             $family = (Get-AppxPackage -Name SongTile).PackageFamilyName
             Start-Process "shell:AppsFolder\$family!App"
-            Start-Sleep -Seconds 20
             $data = "$env:LOCALAPPDATA\Packages\$family\LocalState\data"
+            $deadline = (Get-Date).AddSeconds(60)
+            while (-not (Select-String -Path $data/logs/*.log -Pattern '\[INF\] Started$' -Quiet -ErrorAction SilentlyContinue)) {
+              if ((Get-Date) -gt $deadline) {
+                Get-Content $data/logs/*.log -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "::notice::$_" }
+                throw "The app didn't finish starting"
+              }
+              Start-Sleep -Seconds 1
+            }
+            Start-Sleep -Seconds 20   # and it stays running
             $log = @(Get-Content $data/logs/*.log -ErrorAction SilentlyContinue)
             $log | ForEach-Object { Write-Host "::notice::$_" }
             if (-not (Get-Process SongTile -ErrorAction SilentlyContinue)) { throw "The installed app isn't running" }

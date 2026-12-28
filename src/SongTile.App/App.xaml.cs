@@ -180,6 +180,7 @@ public partial class App : Application
         if (needsSetup) window.ShowSettings();
         if (needsSetup || !settings.Current.StartHidden) window.ShowToUser();
         else if (shortcutTaken) notifications.ShowText(ShortcutTakenText(settings.Current.Hotkey));
+        Log.Information("Started");   // CI waits for this line
     }
 
     private static string ShortcutTakenText(Hotkey hotkey) =>

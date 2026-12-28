@@ -30,9 +30,8 @@
     <Thickness x:Key="SongListMargin">-4,0,-16,0</Thickness>
     <Thickness x:Key="SongListPadding">0,0,12,0</Thickness>
     <x:Double x:Key="ArtworkSize">96</x:Double>
-    <!-- As if the status had a link's highlight (6,4 padding, 1 border) starting on the heading's left edge
-         and the Listen button's top. -->
-    <Thickness x:Key="StatusMargin">7,5,0,0</Thickness>
+    <!-- The status starts 12 inside the heading, level with the artwork; its top sits it beside the button. -->
+    <Thickness x:Key="StatusMargin">12,5,0,0</Thickness>
     <Thickness x:Key="SubtitleMargin">0</Thickness>
     <!-- The highlight alone marks the selected song. -->
     <x:Boolean x:Key="ListViewItemSelectionIndicatorVisualEnabled">False</x:Boolean>

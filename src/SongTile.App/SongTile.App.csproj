@@ -29,9 +29,9 @@
     <PackageReference Include="WinUIEx" />
   </ItemGroup>
 
-  <!-- The tray and the title bar load these while the app runs. -->
+  <!-- The tray, the title bar and notifications load these while the app runs. -->
   <ItemGroup>
-    <Content Include="Assets\AppIcon*.ico;Assets\AppIcon*.png" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\AppIcon*.ico;Assets\AppIcon*.png;Assets\ArtworkPlaceholder*.png" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(WindowsPackageType)' == 'MSIX'">

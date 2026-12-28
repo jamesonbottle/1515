@@ -14,38 +14,44 @@ public static class Autostart
     private const string ValueName = "SongTile";
     private const string StartupTaskId = "SongTileStartup";   // as in Package.appxmanifest
 
-    public static void Apply(bool enabled)
+    /// <summary>Returns false if the app couldn't be made to start, or not start, as asked.</summary>
+    public static async Task<bool> ApplyAsync(bool enabled)
     {
-        if (PackageInfo.IsPackaged)
-        {
-            _ = ApplyStartupTaskAsync(enabled);
-            return;
-        }
+        if (PackageInfo.IsPackaged) return await ApplyStartupTaskAsync(enabled);
 
         try
         {
             using var key = Registry.CurrentUser.CreateSubKey(RunKey);
             if (enabled) key.SetValue(ValueName, $"\"{Environment.ProcessPath}\"");
             else key.DeleteValue(ValueName, throwOnMissingValue: false);
+            return true;
         }
         catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or IOException)
         {
             Log.Warning(ex, "Couldn't update autostart");
+            return false;
         }
     }
 
     // Windows keeps the task off if the user turned it off in Task Manager.
-    private static async Task ApplyStartupTaskAsync(bool enabled)
+    private static async Task<bool> ApplyStartupTaskAsync(bool enabled)
     {
         try
         {
             var task = await StartupTask.GetAsync(StartupTaskId);
-            if (enabled) await task.RequestEnableAsync();
-            else task.Disable();
+            if (!enabled)
+            {
+                task.Disable();
+                return true;
+            }
+
+            var state = await task.RequestEnableAsync();
+            return state is StartupTaskState.Enabled or StartupTaskState.EnabledByPolicy;
         }
         catch (Exception ex)
         {
             Log.Warning(ex, "Couldn't update autostart");
+            return false;
         }
     }
 }

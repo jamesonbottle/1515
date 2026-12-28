@@ -49,6 +49,7 @@
   <data name="SettingsNotSaved" xml:space="preserve"><value>The settings couldn't be saved.</value></data>
   <data name="SettingsProtocolNotes.Content" xml:space="preserve"><value>Protocol notes</value></data>
   <data name="SettingsAppHeading.Text" xml:space="preserve"><value>App</value></data>
+  <data name="SettingsAutostartRefused.Message" xml:space="preserve"><value>Windows didn’t allow SongTile to start with it. Check Startup apps in Task Manager.</value></data>
   <data name="SettingsCloseToTray.Header" xml:space="preserve"><value>Close to tray</value></data>
   <data name="SettingsCloseToTraySwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Close to tray</value></data>
   <data name="SettingsMinimizeToTray.Header" xml:space="preserve"><value>Minimize to tray</value></data>

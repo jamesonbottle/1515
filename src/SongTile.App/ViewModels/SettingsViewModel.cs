@@ -18,6 +18,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     private string _androidPackage;
     private string _androidCert;
     private bool _isSaved;
+    private bool _autostartRefused;
     private string _errorMessage = "";
 
     public SettingsViewModel(SettingsService settings, IHotkeyService hotkeys)
@@ -27,6 +28,9 @@ public sealed partial class SettingsViewModel : ObservableObject
         _apiKey = settings.Current.ApiKey;
         _androidPackage = settings.Current.AndroidPackage;
         _androidCert = settings.Current.AndroidCert;
+
+        // It may have been turned off outside the app since it was last applied.
+        if (settings.Current.Autostart) _ = ApplyAutostartAsync(true);
     }
 
     public string ApiKey { get => _apiKey; set => SetField(ref _apiKey, value); }
@@ -54,15 +58,25 @@ public sealed partial class SettingsViewModel : ObservableObject
         set => Set(value, StartHidden, s => s.StartHidden = value);
     }
 
+    // What Windows will do. The stored setting keeps what the user asked for, so that it takes
+    // effect if Windows later allows it.
     public bool Autostart
     {
-        get => _settings.Current.Autostart;
+        get => _settings.Current.Autostart && !AutostartRefused;
         set
         {
             if (value == Autostart) return;
-            Services.Autostart.Apply(value);
-            Set(value, Autostart, s => s.Autostart = value);
+            AutostartRefused = false;
+            _ = TrySaveAsync(s => s.Autostart = value, CancellationToken.None);
+            OnPropertyChanged();
+            _ = ApplyAutostartAsync(value);
         }
+    }
+
+    public bool AutostartRefused
+    {
+        get => _autostartRefused;
+        private set => SetProperty(ref _autostartRefused, value);
     }
 
     // Saved as the slider moves; the next search uses it.
@@ -178,6 +192,15 @@ public sealed partial class SettingsViewModel : ObservableObject
                 (credentials.ApiKey, credentials.AndroidPackage, credentials.AndroidCert),
             cancellationToken);
         IsSaved = saved;
+    }
+
+    // Autostart.ApplyAsync reports its own failures.
+    private async Task ApplyAutostartAsync(bool enabled)
+    {
+        var applied = await Services.Autostart.ApplyAsync(enabled);
+        if (enabled != _settings.Current.Autostart) return;   // switched again meanwhile
+        AutostartRefused = !applied;
+        OnPropertyChanged(nameof(Autostart));
     }
 
     private void Set(bool value, bool current, Action<AppSettings> change, [CallerMemberName] string? name = null)

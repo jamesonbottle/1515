@@ -78,6 +78,9 @@
                     <ToggleSwitch x:Uid="SettingsAutostartSwitch"
                                   IsOn="{x:Bind ViewModel.Autostart, Mode=TwoWay}" />
                 </toolkit:SettingsCard>
+                <InfoBar x:Uid="SettingsAutostartRefused" Severity="Warning" IsClosable="False"
+                         Visibility="{x:Bind ViewModel.AutostartRefused, Mode=OneWay}"
+                         IsOpen="{x:Bind ViewModel.AutostartRefused, Mode=OneWay}" />
             </StackPanel>
         </StackPanel>
     </ScrollViewer>

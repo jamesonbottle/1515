@@ -131,7 +131,7 @@ public partial class App : Application
 
         await settings.LoadAsync(CancellationToken.None);
         await viewModel.LoadAsync(CancellationToken.None);
-        Autostart.Apply(settings.Current.Autostart);
+        _ = Autostart.ApplyAsync(settings.Current.Autostart);
 
         var window = _window = new MainWindow();
         viewModel.SettingsRequested += (_, _) =>

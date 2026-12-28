@@ -61,6 +61,10 @@
                     <ToggleSwitch x:Uid="SettingsCloseToTraySwitch"
                                   IsOn="{x:Bind ViewModel.CloseToTray, Mode=TwoWay}" />
                 </toolkit:SettingsCard>
+                <toolkit:SettingsCard x:Uid="SettingsMinimizeToTray">
+                    <ToggleSwitch x:Uid="SettingsMinimizeToTraySwitch"
+                                  IsOn="{x:Bind ViewModel.MinimizeToTray, Mode=TwoWay}" />
+                </toolkit:SettingsCard>
                 <toolkit:SettingsCard x:Uid="SettingsStartHidden">
                     <ToggleSwitch x:Uid="SettingsStartHiddenSwitch"
                                   IsOn="{x:Bind ViewModel.StartHidden, Mode=TwoWay}" />

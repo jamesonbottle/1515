@@ -11,6 +11,8 @@ public sealed class TrayService : IDisposable
 {
     private const uint Id = 1;
     private TrayIcon? _icon;
+    private HICON _handle;
+    private string _file = "";
 
     public event EventHandler? ListenRequested;
 
@@ -18,33 +20,53 @@ public sealed class TrayService : IDisposable
 
     public event EventHandler? QuitRequested;
 
-    public unsafe void Show()
+    public void Show()
     {
-        // Loaded at the tray's own size, so Windows picks that image from the file instead of scaling one.
-        var file = Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico");
-        HANDLE handle;
+        _file = ThemeIcons.TaskbarIcon;
+        _handle = Load(_file);
+        _icon = new TrayIcon(Id, IdOf(_handle), Strings.Get("AppName"));
+        _icon.ContextMenu += (_, e) => e.Flyout = CreateMenu();
+        _icon.LeftDoubleClick += (_, _) => OpenRequested?.Invoke(this, EventArgs.Empty);
+        _icon.IsVisible = true;
+    }
+
+    /// <summary>Swaps the icon if the taskbar's theme has changed.</summary>
+    public void RefreshIcon()
+    {
+        var file = ThemeIcons.TaskbarIcon;
+        if (_icon is null || file == _file) return;
+        var previous = _handle;
+        _file = file;
+        _handle = Load(file);
+        _icon.SetIcon(IdOf(_handle));
+        _ = PInvoke.DestroyIcon(previous);
+    }
+
+    public void Dispose()
+    {
+        if (_icon is null) return;
+        _icon.Dispose();
+        _icon = null;
+        _ = PInvoke.DestroyIcon(_handle);
+    }
+
+    // Loaded at the tray's own size, so Windows picks that image from the file instead of scaling one.
+    private static unsafe HICON Load(string file)
+    {
         fixed (char* name = file)
         {
-            handle = PInvoke.LoadImage(
+            var handle = PInvoke.LoadImage(
                 HINSTANCE.Null,
                 name,
                 GDI_IMAGE_TYPE.IMAGE_ICON,
                 PInvoke.GetSystemMetrics(SYSTEM_METRICS_INDEX.SM_CXSMICON),
                 PInvoke.GetSystemMetrics(SYSTEM_METRICS_INDEX.SM_CYSMICON),
                 IMAGE_FLAGS.LR_LOADFROMFILE);
+            return new HICON((nint)handle.Value);
         }
-
-        _icon = new TrayIcon(Id, Win32Interop.GetIconIdFromIcon((nint)handle.Value), Strings.Get("AppName"));
-        _icon.ContextMenu += (_, e) => e.Flyout = CreateMenu();
-        _icon.LeftDoubleClick += (_, _) => OpenRequested?.Invoke(this, EventArgs.Empty);
-        _icon.IsVisible = true;
     }
 
-    public void Dispose()
-    {
-        _icon?.Dispose();
-        _icon = null;
-    }
+    private static unsafe IconId IdOf(HICON handle) => Win32Interop.GetIconIdFromIcon((nint)handle.Value);
 
     private MenuFlyout CreateMenu()
     {

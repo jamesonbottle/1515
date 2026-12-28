@@ -48,6 +48,8 @@
   <data name="SettingsAppHeading.Text" xml:space="preserve"><value>App</value></data>
   <data name="SettingsCloseToTray.Header" xml:space="preserve"><value>Close to tray</value></data>
   <data name="SettingsCloseToTraySwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Close to tray</value></data>
+  <data name="SettingsMinimizeToTray.Header" xml:space="preserve"><value>Minimize to tray</value></data>
+  <data name="SettingsMinimizeToTraySwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Minimize to tray</value></data>
   <data name="SettingsStartHidden.Header" xml:space="preserve"><value>Start hidden</value></data>
   <data name="SettingsStartHiddenSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Start hidden</value></data>
   <data name="SettingsAutostart.Header" xml:space="preserve"><value>Start with Windows</value></data>

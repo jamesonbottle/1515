@@ -13,6 +13,7 @@ using SongTile.Core.Protocol;
 using SongTile.Services;
 using SongTile.ViewModels;
 using SongTile.Views;
+using WinUIEx;
 using Proto = Speech.S3;
 
 namespace SongTile;
@@ -145,6 +146,12 @@ public partial class App : Application
             else await QuitAsync();
         };
 
+        // As in KeePassXC: a minimized window leaves the taskbar and waits in the tray.
+        window.WindowStateChanged += (_, state) =>
+        {
+            if (state == WindowState.Minimized && settings.Current.MinimizeToTray) window.AppWindow.Hide();
+        };
+
         Get<OverlayService>().Attach(controller);
 
         var notifications = Get<NotificationService>();
@@ -157,6 +164,7 @@ public partial class App : Application
         tray.OpenRequested += (_, _) => window.ShowToUser();
         tray.QuitRequested += async (_, _) => await QuitAsync();
         tray.Show();
+        window.TaskbarThemeMayHaveChanged += (_, _) => tray.RefreshIcon();
 
         var hotkey = Get<HotkeyService>();
         hotkey.Pressed += (_, _) => viewModel.ListenCommand.Execute(null);

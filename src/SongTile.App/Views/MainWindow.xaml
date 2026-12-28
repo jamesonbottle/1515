@@ -8,18 +8,14 @@
         <MicaBackdrop />
     </winex:WindowEx.SystemBackdrop>
 
-    <Grid>
+    <Grid x:Name="Root">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
         <!-- The title bar is part of the window's surface, which frames the page as in Task Manager. -->
-        <TitleBar x:Name="AppTitleBar" Height="{StaticResource TitleBarHeight}">
-            <TitleBar.IconSource>
-                <ImageIconSource ImageSource="ms-appx:///Assets/AppIcon.png" />
-            </TitleBar.IconSource>
-        </TitleBar>
+        <TitleBar x:Name="AppTitleBar" Height="{StaticResource TitleBarHeight}" />
 
         <NavigationView x:Name="Navigation" Grid.Row="1" PaneDisplayMode="LeftCompact" IsPaneOpen="False"
                         OpenPaneLength="240" IsBackButtonVisible="Collapsed" IsPaneToggleButtonVisible="False"

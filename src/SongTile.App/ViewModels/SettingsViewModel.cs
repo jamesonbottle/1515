@@ -42,6 +42,12 @@ public sealed partial class SettingsViewModel : ObservableObject
         set => Set(value, CloseToTray, s => s.CloseToTray = value);
     }
 
+    public bool MinimizeToTray
+    {
+        get => _settings.Current.MinimizeToTray;
+        set => Set(value, MinimizeToTray, s => s.MinimizeToTray = value);
+    }
+
     public bool StartHidden
     {
         get => _settings.Current.StartHidden;

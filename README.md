@@ -47,10 +47,13 @@ present itself to Google as the Google app; that is your decision to make.
 - Matches are kept as a list, newest first. Each has links to open it on YouTube (Ctrl+Y on the
   selected one), copy `artist - title` (Ctrl+C) or delete it (Delete). Settings is in the menu.
 - Each match also raises a Windows notification with its cover.
-- Settings: the shortcut (up to 3 keys), close to tray (on), start hidden, start with Windows, overlay background opacity.
+- Settings: the shortcut (up to 3 keys), close to tray (on), minimize to tray (on), start hidden, start with Windows, overlay background opacity.
 
 Everything is kept in the `data` folder next to the exe: the database, covers and logs. The values
 you enter are stored there **as plain text**, so don't share that folder.
+
+The icon follows the theme: black on light, white on dark. The tray and taskbar follow the Windows mode,
+the title bar follows the app mode. The exe file's own icon is the same in both.
 
 ## Build
 

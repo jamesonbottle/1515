@@ -4,6 +4,8 @@ WM_HOTKEY
 AllowSetForegroundWindow
 SetForegroundWindow
 LoadImage
+DestroyIcon
+WM_SETTINGCHANGE
 GetWindowLongPtr
 SetWindowLongPtr
 WINDOW_EX_STYLE

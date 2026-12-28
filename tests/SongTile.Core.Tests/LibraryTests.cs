@@ -52,9 +52,11 @@ public sealed class LibraryTests
 
             var settings = await store.GetSettingsAsync(None);
             Assert.IsTrue(settings.CloseToTray);
+            Assert.IsTrue(settings.MinimizeToTray);
             Assert.IsFalse(settings.Autostart);
             settings.ApiKey = "test-key";
             settings.StartHidden = true;
+            settings.MinimizeToTray = false;
             await store.SaveSettingsAsync(settings, None);
         }
 
@@ -62,6 +64,7 @@ public sealed class LibraryTests
         var saved = await reopened.GetSettingsAsync(None);
         Assert.AreEqual("test-key", saved.ApiKey);
         Assert.IsTrue(saved.StartHidden);
+        Assert.IsFalse(saved.MinimizeToTray);
     }
 
     [TestMethod]

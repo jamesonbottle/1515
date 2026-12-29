@@ -1,0 +1,73 @@
+diff --git a/src/SongTile.App/Styles.xaml b/src/SongTile.App/Styles.xaml
+index 01a75c2..ccb9ec3 100644
+--- a/src/SongTile.App/Styles.xaml
++++ b/src/SongTile.App/Styles.xaml
+@@ -37,8 +37,6 @@
+     <!-- The status starts 12 inside the heading, level with the artwork; its top sits it beside the button. -->
+     <Thickness x:Key="StatusMargin">12,5,0,0</Thickness>
+     <Thickness x:Key="SubtitleMargin">0</Thickness>
+-    <!-- The highlight alone marks the selected song. -->
+-    <x:Boolean x:Key="ListViewItemSelectionIndicatorVisualEnabled">False</x:Boolean>
+     <x:Double x:Key="PlaceholderGlyphSize">36</x:Double>
+     <Thickness x:Key="LinkPadding">6,4</Thickness>
+     <!-- Starts a control where a link's text starts: the padding above and the 1px border. -->
+@@ -52,6 +50,59 @@
+         <Setter Property="Padding" Value="0" />
+         <Setter Property="Margin" Value="0,0,0,4" />
+         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
++        <!-- The default presenter switches the highlight at once, so this draws it and fades it.
++             The highlight alone marks the selected song. -->
++        <Setter Property="Template">
++            <Setter.Value>
++                <ControlTemplate TargetType="ListViewItem">
++                    <Grid Background="Transparent">
++                        <VisualStateManager.VisualStateGroups>
++                            <VisualStateGroup x:Name="CommonStates">
++                                <VisualState x:Name="Normal" />
++                                <VisualState x:Name="PointerOver">
++                                    <VisualState.Setters>
++                                        <Setter Target="Highlight.Background" Value="{ThemeResource ListViewItemBackgroundPointerOver}" />
++                                    </VisualState.Setters>
++                                </VisualState>
++                                <VisualState x:Name="Pressed">
++                                    <VisualState.Setters>
++                                        <Setter Target="Highlight.Background" Value="{ThemeResource ListViewItemBackgroundPressed}" />
++                                    </VisualState.Setters>
++                                </VisualState>
++                                <VisualState x:Name="Selected">
++                                    <VisualState.Setters>
++                                        <Setter Target="Highlight.Background" Value="{ThemeResource ListViewItemBackgroundSelected}" />
++                                        <Setter Target="Content.Foreground" Value="{ThemeResource ListViewItemForegroundSelected}" />
++                                    </VisualState.Setters>
++                                </VisualState>
++                                <VisualState x:Name="PointerOverSelected">
++                                    <VisualState.Setters>
++                                        <Setter Target="Highlight.Background" Value="{ThemeResource ListViewItemBackgroundSelectedPointerOver}" />
++                                        <Setter Target="Content.Foreground" Value="{ThemeResource ListViewItemForegroundSelected}" />
++                                    </VisualState.Setters>
++                                </VisualState>
++                                <VisualState x:Name="PressedSelected">
++                                    <VisualState.Setters>
++                                        <Setter Target="Highlight.Background" Value="{ThemeResource ListViewItemBackgroundSelectedPressed}" />
++                                        <Setter Target="Content.Foreground" Value="{ThemeResource ListViewItemForegroundSelected}" />
++                                    </VisualState.Setters>
++                                </VisualState>
++                            </VisualStateGroup>
++                        </VisualStateManager.VisualStateGroups>
++                        <Border x:Name="Highlight" Margin="4,2" Background="Transparent"
++                                CornerRadius="{ThemeResource ControlCornerRadius}">
++                            <Border.BackgroundTransition>
++                                <BrushTransition Duration="0:0:0.2" />
++                            </Border.BackgroundTransition>
++                        </Border>
++                        <ContentPresenter x:Name="Content" Content="{TemplateBinding Content}"
++                                          ContentTemplate="{TemplateBinding ContentTemplate}"
++                                          Padding="{TemplateBinding Padding}"
++                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" />
++                    </Grid>
++                </ControlTemplate>
++            </Setter.Value>
++        </Setter>
+     </Style>
+ 
+     <Style x:Key="SecondaryTextStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextBlockStyle}">

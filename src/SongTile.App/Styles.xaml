@@ -92,7 +92,7 @@
                         <Border x:Name="Highlight" Margin="4,2" Background="Transparent"
                                 CornerRadius="{ThemeResource ControlCornerRadius}">
                             <Border.BackgroundTransition>
-                                <BrushTransition Duration="0:0:0.2" />
+                                <BrushTransition Duration="0:0:0.1" />
                             </Border.BackgroundTransition>
                         </Border>
                         <ContentPresenter x:Name="Content" Content="{TemplateBinding Content}"

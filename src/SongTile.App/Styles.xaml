@@ -27,9 +27,12 @@
     <!-- The highlight is drawn 4,2 inside the item, so this shows as 12 on every side. -->
     <Thickness x:Key="SongCardPadding">16,14</Thickness>
     <!-- ListView insets each highlight by 4; margin and padding together put the cards level with the
-         heading and button, and the scroll bar outside them, in the page's right padding. -->
-    <Thickness x:Key="SongListMargin">-4,0,-16,0</Thickness>
+         heading and button, and the scroll bar outside them, in the page's right padding. The highlight
+         is also inset 2 from the top, so it starts 12 (SectionSpacing) under the button. -->
+    <Thickness x:Key="SongListMargin">-4,10,-16,0</Thickness>
     <Thickness x:Key="SongListPadding">0,0,12,0</Thickness>
+    <!-- Above an error or notice, when one shows. -->
+    <Thickness x:Key="MessageMargin">0,12,0,0</Thickness>
     <x:Double x:Key="ArtworkSize">96</x:Double>
     <!-- The status starts 12 inside the heading, level with the artwork; its top sits it beside the button. -->
     <Thickness x:Key="StatusMargin">12,5,0,0</Thickness>

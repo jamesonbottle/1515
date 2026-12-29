@@ -39,7 +39,8 @@ present itself to Google as the Google app; that is your decision to make.
 - A search starts with a **Searching** notification and its sound. The window says **Waiting** for 2
   seconds, then SongTile starts listening, so the sound isn't recorded. The notification is removed when the search ends.
 - Matches are kept as a list, newest first. Each has links to open it on YouTube (Ctrl+Y on the
-  selected one), copy `artist - title` (Ctrl+C) or delete it (Delete). Settings is in the menu.
+  selected one), copy `artist - title` (Ctrl+C) or delete it (Delete). Click the selected one again, click empty space or press Esc to clear the selection.
+  Settings is in the menu.
 - Each match also raises a Windows notification with its cover.
 - Settings: the shortcut (up to 3 keys), close to tray (on), minimize to tray (on), start with Windows, start hidden (needs start with Windows).
 

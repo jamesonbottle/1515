@@ -5,7 +5,9 @@
     xmlns:views="using:SongTile.Views"
     xmlns:vm="using:SongTile.ViewModels">
 
-    <Grid Padding="{StaticResource PagePadding}" RowSpacing="{StaticResource SectionSpacing}">
+    <!-- No RowSpacing: it would also space the rows of hidden messages and push the list down.
+         The background lets a click on empty space be seen. -->
+    <Grid x:Name="Root" Padding="{StaticResource PagePadding}" Background="Transparent">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -42,12 +44,12 @@
             </Button>
         </Grid>
 
-        <InfoBar Grid.Row="1" Severity="Error" IsClosable="False"
+        <InfoBar Grid.Row="1" Margin="{StaticResource MessageMargin}" Severity="Error" IsClosable="False"
                  Visibility="{x:Bind ViewModel.HasError, Mode=OneWay}"
                  IsOpen="{x:Bind ViewModel.HasError, Mode=OneWay}"
                  Message="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}" />
 
-        <InfoBar Grid.Row="2" Severity="Informational"
+        <InfoBar Grid.Row="2" Margin="{StaticResource MessageMargin}" Severity="Informational"
                  Visibility="{x:Bind ViewModel.HasNotice, Mode=OneWay}"
                  IsOpen="{x:Bind ViewModel.HasNotice, Mode=TwoWay}"
                  Message="{x:Bind ViewModel.Notice, Mode=OneWay}" />
@@ -56,7 +58,7 @@
                    HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap"
                    FontSize="{StaticResource BodyFontSize}" />
 
-        <ListView Grid.Row="3" x:Uid="Library" SelectionMode="Single" Margin="{StaticResource SongListMargin}"
+        <ListView x:Name="SongList" Grid.Row="3" x:Uid="Library" SelectionMode="Single" Margin="{StaticResource SongListMargin}"
                   Padding="{StaticResource SongListPadding}"
                   ItemContainerStyle="{StaticResource SongItemStyle}" ItemsSource="{x:Bind ViewModel.Songs}"
                   SelectedItem="{x:Bind ViewModel.SelectedSong, Mode=TwoWay}"
@@ -65,6 +67,7 @@
                 <KeyboardAccelerator Modifiers="Control" Key="Y" Invoked="OnOpenShortcut" />
                 <KeyboardAccelerator Modifiers="Control" Key="C" Invoked="OnCopyShortcut" />
                 <KeyboardAccelerator Key="Delete" Invoked="OnDeleteShortcut" />
+                <KeyboardAccelerator Key="Escape" Invoked="OnClearShortcut" />
             </ListView.KeyboardAccelerators>
             <ListView.ItemsPanel>
                 <ItemsPanelTemplate>
